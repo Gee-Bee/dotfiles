@@ -38,9 +38,11 @@ let
     version = "unstable";
     src = freebuff-desktop-src;
   };
+  # Icon file name changes between releases; resolve it via the .desktop Icon= key.
   freebuff-desktop-icon = pkgs.runCommand "freebuff-desktop-icon" {} ''
-    install -Dm644 \
-      ${freebuff-desktop-extracted}/@codebufffreebuff-desktop.png \
+    root=${freebuff-desktop-extracted}
+    name=$(sed -n 's/^Icon=//p' "$(find -L "$root" -maxdepth 2 -name '*.desktop' | head -n1)")
+    install -Dm644 "$(find -L "$root" -name "$name.png" | head -n1)" \
       $out/share/icons/hicolor/512x512/apps/freebuff-desktop.png
   '';
   # Windows ship no NET_WM_ICON; task switchers fall back to the .desktop entry
