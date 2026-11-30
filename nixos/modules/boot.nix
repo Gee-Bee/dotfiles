@@ -52,8 +52,6 @@
     options = "--delete-older-than 30d";
   };
 
-  services.journald.extraConfig = "Compress=yes\n";
-
   # eBPF scheduler tuned for desktop responsiveness; LAVD targets latency-critical workloads
   services.scx = {
     enable = true;

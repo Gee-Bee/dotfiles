@@ -42,11 +42,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1788450739,
-        "narHash": "sha256-glZLQlzIn1fXH6PazR2iUmTo7kzzyYSshrWhLS9TqCU=",
+        "lastModified": 1790898470,
+        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "rev": "31729ca8cbdb4fa927b34e5f4353e6a83f39e993",
+        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
         "type": "github"
       },
       "original": {
@@ -58,26 +58,26 @@
     "freebuff-cli-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1790451227,
-        "narHash": "sha256-GdXWAhB2PHxD0OQjSIQhbsA77xPNjwaliWYMv/zzfD4=",
+        "lastModified": 1792372768,
+        "narHash": "sha256-qLiNgOYC2vK6YkX3MBQjcrW/JyX4qPO29mJhlq/2UdA=",
         "type": "tarball",
-        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.0.204/freebuff-linux-x64-baseline.tar.gz"
+        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.30/freebuff-linux-x64-baseline.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.0.204/freebuff-linux-x64-baseline.tar.gz"
+        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.30/freebuff-linux-x64-baseline.tar.gz"
       }
     },
     "freebuff-desktop-src": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-Gwh2sHK9m2zlVHN0bINIUud42Z2x8uDsz6QOYt/T7l4=",
+        "narHash": "sha256-UOC3VA85YrKFr5Q3TozqUaUE7I5hOUMobHHIlGvbG+k=",
         "type": "file",
-        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.151/Freebuff-0.0.151-linux-x86_64.AppImage"
+        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.180/Freebuff-0.0.180-linux-x86_64.AppImage"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.151/Freebuff-0.0.151-linux-x86_64.AppImage"
+        "url": "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.180/Freebuff-0.0.180-linux-x86_64.AppImage"
       }
     },
     "llm-agents": {
@@ -91,11 +91,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1790156955,
-        "narHash": "sha256-fX01id/iJpSbHzVDYgrQHy1vr7OsqCZrNAwfYsestLQ=",
+        "lastModified": 1792668368,
+        "narHash": "sha256-PoqUEkQ+/NKnGF66iwIwLzqdVOUO6lX1i8DvvtU7buY=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "06830d044f23ec9bc55cec62771122d2941c634d",
+        "rev": "327ba8b06108782bb26e22aec8df01806573aa49",
         "type": "github"
       },
       "original": {
@@ -106,11 +106,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1789344334,
-        "narHash": "sha256-vdhpDJ3Lr24lkZ+fDCjmBRRtw9/vcSzkqGJOJyF5h2U=",
+        "lastModified": 1792615934,
+        "narHash": "sha256-MlvRfa1O5Cqc2/a+gG+l9TSuowEoCKCmrJ1d9oAVm0I=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c3eea5b2156db11c7eeeada3dc737711255b253e",
+        "rev": "da6dc0e7b26060f2f71ce3ef7088fb56ee44fa36",
         "type": "github"
       },
       "original": {
@@ -139,11 +139,11 @@
     "on-air-plasmoid": {
       "flake": false,
       "locked": {
-        "lastModified": 1789369227,
-        "narHash": "sha256-pWICoP4ORiu3mb45oAu2stDynk7AZJBLrB1P5fWwZ5g=",
+        "lastModified": 1790675228,
+        "narHash": "sha256-pJ61Ls4GnWn42az/MXJo4cyoa1IKDXO+zKE/cik+lM0=",
         "owner": "Mendior",
         "repo": "on-air-plasmoid",
-        "rev": "f74454c729e876c2960246a93b9b1dc096201445",
+        "rev": "8faadb0586a150d29d024ba33610c2450a2ea4a9",
         "type": "github"
       },
       "original": {
@@ -164,11 +164,11 @@
     },
     "systems": {
       "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
         "owner": "nix-systems",
         "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
         "type": "github"
       },
       "original": {
@@ -185,11 +185,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1786901030,
-        "narHash": "sha256-WSFCsDSE5ffgD2MqzkM2CYjeFiKhRF/dJUN8uedb6YE=",
+        "lastModified": 1791885023,
+        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "27b3b12a8e6375f28ebe122f07d230ca5459bbfa",
+        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
         "type": "github"
       },
       "original": {
