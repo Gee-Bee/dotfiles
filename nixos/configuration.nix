@@ -4,6 +4,8 @@ let
   primaryUser = "gb";
 in
 {
+  nixpkgs.config.allowUnfree = true;
+
   _module.args.primaryUser = primaryUser;
 
   imports = [

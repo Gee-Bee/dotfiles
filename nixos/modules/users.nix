@@ -2,8 +2,6 @@
 
 {
   # --- USER PROFILES & HARDENING ---
-  nixpkgs.config.allowUnfree = true;
-
   security.sudo.wheelNeedsPassword = false; # single-user workstation, physical access required anyway
 
   users.users.${primaryUser} = {

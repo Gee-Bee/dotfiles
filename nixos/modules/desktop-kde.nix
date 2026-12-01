@@ -1,26 +1,16 @@
 { pkgs, ... }:
 
 let
-  # Restores per-user KDE config to the /etc/xdg system defaults; run from a TTY after logout.
-  # Extra files: kde-reset plasma-org.kde.plasma.desktop-appletsrc
-  # (kwinoutputconfig.json — monitor scale/layout — is deliberately NOT reset)
-  kdeReset = pkgs.writers.writeFishBin "kde-reset" ''
-    ${pkgs.procps}/bin/pgrep -x plasmashell >/dev/null
-    and echo "Plasma działa — uruchom z TTY."
-    and exit 1
-
-    set backup "$HOME/.config/kde-backup/"(${pkgs.coreutils}/bin/date +%Y%m%d-%H%M%S)
-    ${pkgs.coreutils}/bin/mkdir -p "$backup"; or exit 1
-
-    for f in kwinrc kdeglobals ksmserverrc baloofilerc $argv
-      set path "$HOME/.config/$f"
-      test -e "$path"; and ${pkgs.coreutils}/bin/mv "$path" "$backup/"
-    end
-
-    test -d "$HOME/.config/session"
-    and ${pkgs.coreutils}/bin/mv "$HOME/.config/session" "$backup/"
-
-    echo "Przeniesione do $backup — zaloguj się ponownie."
+  # Read-only audit of KDE files in $HOME that shadow the /etc/xdg defaults.
+  kdeAudit = pkgs.writers.writeFishBin "kde-audit" ''
+    echo "## user-side overrides of /etc/xdg"
+    ls -la ~/.config/{kwinrc,kdeglobals,ksmserverrc,baloofilerc,kxkbrc} 2>/dev/null
+    echo "## login-time scripts and env"
+    ls -la ~/.config/plasma-workspace/{env,shutdown} ~/.config/environment.d ~/.config/autostart ~/.config/systemd/user ~/.profile ~/.pam_environment 2>/dev/null
+    echo "## user manager env (stale until reboot while linger=true)"
+    systemctl --user show-environment | grep -E 'DRI_|KWIN_|MESA_|LIBVA_|QT_|GDK_|__GL'
+    echo "## fish universal vars"
+    set --universal
   '';
 in
 {
@@ -55,18 +45,16 @@ in
   services.xserver.enable = true;
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
-  services.displayManager.defaultSession = "plasma";
 
-  # --- GRAPHICAL ENV OPTIMIZATIONS (NO BALOO/AKONADI INDEXING) ---
+  # --- GRAPHICAL ENV OPTIMIZATIONS (NO BALOO INDEXING) ---
   environment.sessionVariables = {
     GLIBC_TUNABLES = "glibc.malloc.tcache_max=65536"; # faster allocations in GUI apps
     NIXOS_OZONE_WL = "1"; # Electron/Chromium natively on Wayland — no blurry Xwayland scaling at 1.25
   };
-  environment.extraInit = "export AKONADI_INSTANCE_SERVER_SELF_START=false\n"; # keep Akonadi from self-starting (PIM unused)
   environment.etc."xdg/baloofilerc".text = "[Basic Settings]\nIndexing-Enabled=false\n";
 
   # KWin defaults tuned for the weak iGPU (Intel HD 4000). A user-side ~/.config/kwinrc
-  # overrides these keys; kde-reset restores them.
+  # overrides these keys — remove the user-side file in ~/.config; kde-audit lists them.
   environment.etc."xdg/kwinrc".text = ''
     [Plugins]
     # the two heaviest effects on this iGPU
@@ -97,18 +85,18 @@ in
     [KFileDialog Settings]
     Automatically select filename extension=true
     Show Preview=false
-    # Lost on kde-reset (KDE defaults: Name/false)
+    # A user-side ~/.config/kdeglobals overrides these (KDE defaults: Name/false) —
+    # remove the user-side file in ~/.config; kde-audit lists them.
     Breadcrumb Navigation=true
     Sort by=Date
   '';
 
-  # Explicit previous-session restore. A user-side ~/.config/ksmserverrc overrides this key —
-  # kde-reset removes it. Wayland session restore is still partial: windows may not return
-  # to their saved desktops.
+  # Explicit previous-session restore; a user-side ~/.config/ksmserverrc overrides this key —
+  # remove the user-side file in ~/.config; kde-audit lists them. Wayland restore stays partial.
   environment.etc."xdg/ksmserverrc".text = ''
     [General]
     loginMode=restorePreviousLogout
   '';
 
-  environment.systemPackages = [ kdeReset ];
+  environment.systemPackages = [ kdeAudit ];
 }

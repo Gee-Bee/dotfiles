@@ -3,11 +3,6 @@
 {
   # --- VIRTUALIZATION & DOCKER ---
   virtualisation.docker = {
-    enable = true;
-    autoPrune = {
-      enable = true;
-      flags = [ "--all" ]; # also cache and stale images
-    };
     rootless = {
       enable = true;
       setSocketVariable = true;

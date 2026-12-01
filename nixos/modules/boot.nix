@@ -15,10 +15,8 @@
       "vm.vfs_cache_pressure" = 60; # prefer reclaiming FS caches over swapping applications
       "vm.page-cluster" = 0; # no swap readahead — prevents GUI freezes when swapping on SSD
       "vm.watermark_scale_factor" = 125; # smoother reclaim under memory pressure
-      "vm.zone_reclaim_mode" = 0; # keep NUMA-local page allocation on Ivy Bridge
       "net.core.default_qdisc" = "fq"; # required by bbr
       "net.ipv4.tcp_congestion_control" = "bbr";
-      "kernel.io_uring_disabled" = 0; # async I/O for container workloads and editors
     };
     extraModprobeConfig = "options btusb enable_autosuspend=0"; # autosuspend drops Bluetooth audio devices
     initrd.kernelModules = [ "i915" ];
@@ -77,8 +75,6 @@
   };
 
   # --- MEMORY (SWAP ON SSD) & HARDWARE ---
-  zramSwap.enable = false; # constant compression cost not worth it on this CPU
-
   swapDevices = [ {
     device = "/var/lib/swapfile";
     size = 16384; # OOM safety buffer on SSD
