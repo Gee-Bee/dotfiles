@@ -3,6 +3,7 @@
 let
   # Restores per-user KDE config to the /etc/xdg system defaults; run from a TTY after logout.
   # Extra files: kde-reset plasma-org.kde.plasma.desktop-appletsrc
+  # (kwinoutputconfig.json — monitor scale/layout — is deliberately NOT reset)
   kdeReset = pkgs.writers.writeFishBin "kde-reset" ''
     ${pkgs.procps}/bin/pgrep -x plasmashell >/dev/null
     and echo "Plasma działa — uruchom z TTY."
@@ -11,7 +12,7 @@ let
     set backup "$HOME/.config/kde-backup/"(${pkgs.coreutils}/bin/date +%Y%m%d-%H%M%S)
     ${pkgs.coreutils}/bin/mkdir -p "$backup"; or exit 1
 
-    for f in kwinrc kdeglobals ksmserverrc startkderc baloofilerc $argv
+    for f in kwinrc kdeglobals ksmserverrc baloofilerc $argv
       set path "$HOME/.config/$f"
       test -e "$path"; and ${pkgs.coreutils}/bin/mv "$path" "$backup/"
     end
@@ -44,15 +45,22 @@ in
     variant = "";
   };
 
-  # --- GRAPHICAL INTERFACE (PLASMA 6) ---
+  # --- GRAPHICAL INTERFACE (PLASMA 6, WAYLAND) ---
+  # Plasma is Wayland-only from 6.8 ("plasmax11" is gone); X11 apps run through Xwayland.
+  # xserver stays enabled for the xkb layout and the SDDM greeter.
+  # KWin needs no GPU hints: it picks card0 (Intel iGPU, i915 loads in initrd) and composites
+  # there; the NVS 5400M (nouveau) only scans out the external outputs. Do NOT export
+  # KWIN_DRM_DEVICES / DRI_PRIME — a stale ~/.config/plasma-workspace/env script that put
+  # nouveau first hung Chrome/Electron and garbled the external screens.
   services.xserver.enable = true;
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
-  services.displayManager.defaultSession = "plasmax11"; # X11 forced for stability on the old GPU
+  services.displayManager.defaultSession = "plasma";
 
   # --- GRAPHICAL ENV OPTIMIZATIONS (NO BALOO/AKONADI INDEXING) ---
   environment.sessionVariables = {
     GLIBC_TUNABLES = "glibc.malloc.tcache_max=65536"; # faster allocations in GUI apps
+    NIXOS_OZONE_WL = "1"; # Electron/Chromium natively on Wayland — no blurry Xwayland scaling at 1.25
   };
   environment.extraInit = "export AKONADI_INSTANCE_SERVER_SELF_START=false\n"; # keep Akonadi from self-starting (PIM unused)
   environment.etc."xdg/baloofilerc".text = "[Basic Settings]\nIndexing-Enabled=false\n";
@@ -60,12 +68,6 @@ in
   # KWin defaults tuned for the weak iGPU (Intel HD 4000). A user-side ~/.config/kwinrc
   # overrides these keys; kde-reset restores them.
   environment.etc."xdg/kwinrc".text = ''
-    [Compositing]
-    # OpenGL instead of XRender — more stable on i915; revisit on artifacts/tearing
-    Backend=OpenGL
-    # 5 = Never — no taskbar window previews (CPU/RAM)
-    HiddenPreviews=5
-
     [Plugins]
     # the two heaviest effects on this iGPU
     blurEnabled=false
@@ -80,22 +82,17 @@ in
     MultiScreenMode=1
 
     [Desktops]
-    # Explicit layout — ksmserver restores saved windows only when the desktop topology is unambiguous
+    # Explicit layout — session restore needs an unambiguous desktop topology
     Number=2
     Rows=2
   '';
 
   # Default animation speed: 0 = instant, 1 = Plasma standard.
+  # Display scale is not set here: on Wayland it is per output, stored in
+  # ~/.config/kwinoutputconfig.json (System Settings → Display).
   environment.etc."xdg/kdeglobals".text = ''
     [KDE]
     AnimationDurationFactor=0.5
-
-    [KScreen]
-    # Global scale — on X11 KScreen stores it only in ~/.config/kdeglobals, so kde-reset
-    # would clear it to 1.0; monitor placement lives in ~/.local/share/kscreen (untouched).
-    ScaleFactor=1.25
-    ScreenScaleFactors=LVDS-1=1.25;DP-2=1.25;DP-3=1.25;
-    XwaylandClientsScale=false
 
     [KFileDialog Settings]
     Automatically select filename extension=true
@@ -105,15 +102,9 @@ in
     Sort by=Date
   '';
 
-  # KDE bug 442380 (X11 only): systemd-based session start races kwin_x11 window restoration,
-  # landing windows on the active desktop instead of the saved one. Sequential start fixes it.
-  environment.etc."xdg/startkderc".text = ''
-    [General]
-    systemdBoot=false
-  '';
-
   # Explicit previous-session restore. A user-side ~/.config/ksmserverrc overrides this key —
-  # kde-reset removes it.
+  # kde-reset removes it. Wayland session restore is still partial: windows may not return
+  # to their saved desktops.
   environment.etc."xdg/ksmserverrc".text = ''
     [General]
     loginMode=restorePreviousLogout
