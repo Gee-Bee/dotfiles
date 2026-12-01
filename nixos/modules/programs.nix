@@ -37,7 +37,21 @@
     };
     fish = {
       enable = true;
-      interactiveShellInit = ''set fish_greeting ""'';
+      interactiveShellInit = ''
+        set fish_greeting ""
+        function devcontainer --argument-names cmd target
+          set -l cli ${pkgs.devcontainer}/bin/devcontainer
+          if test "$cmd" = "open"
+            set -l dir (realpath (test -n "$target"; and echo "$target"; or echo .))
+            set -l ws ($cli read-configuration --workspace-folder "$dir" 2>/dev/null | ${pkgs.jq}/bin/jq -er '.workspace.workspaceFolder'); or return
+            code --folder-uri \
+              "vscode-remote://dev-container+"(printf %s "$dir" | ${pkgs.xxd}/bin/xxd -p -c 0)"$ws" \
+              2>/dev/null
+          else
+            $cli $argv
+          end
+        end
+      '';
       shellAliases = {
         nix-up   = "sudo nixos-rebuild switch --flake ~/src/dotfiles/nixos/#t530";
         nix-test = "sudo nixos-rebuild test --flake ~/src/dotfiles/nixos/#t530";
