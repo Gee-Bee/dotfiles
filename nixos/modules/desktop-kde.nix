@@ -7,7 +7,7 @@ let
     ls -la ~/.config/{kwinrc,kdeglobals,ksmserverrc,baloofilerc,kxkbrc} 2>/dev/null
     echo "## login-time scripts and env"
     ls -la ~/.config/plasma-workspace/{env,shutdown} ~/.config/environment.d ~/.config/autostart ~/.config/systemd/user ~/.profile ~/.pam_environment 2>/dev/null
-    echo "## user manager env (stale until reboot while linger=true)"
+    echo "## user manager env (recreated at login)"
     systemctl --user show-environment | grep -E 'DRI_|KWIN_|MESA_|LIBVA_|QT_|GDK_|__GL'
     echo "## fish universal vars"
     set --universal
@@ -37,13 +37,14 @@ in
 
   # --- GRAPHICAL INTERFACE (PLASMA 6, WAYLAND) ---
   # Plasma is Wayland-only from 6.8 ("plasmax11" is gone); X11 apps run through Xwayland.
-  # xserver stays enabled for the xkb layout and the SDDM greeter.
+  # SDDM's Wayland greeter (kwin) reads the xkb layout from systemd-localed (--locale1), which
+  # is fed by services.xserver.xkb, so no X server is needed.
   # KWin needs no GPU hints: it picks card0 (Intel iGPU, i915 loads in initrd) and composites
   # there; the NVS 5400M (nouveau) only scans out the external outputs. Do NOT export
   # KWIN_DRM_DEVICES / DRI_PRIME — a stale ~/.config/plasma-workspace/env script that put
   # nouveau first hung Chrome/Electron and garbled the external screens.
-  services.xserver.enable = true;
   services.displayManager.sddm.enable = true;
+  services.displayManager.sddm.wayland.enable = true;
   services.desktopManager.plasma6.enable = true;
 
   # --- GRAPHICAL ENV OPTIMIZATIONS (NO BALOO INDEXING) ---

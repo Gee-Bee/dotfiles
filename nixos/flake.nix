@@ -6,8 +6,8 @@
       url = "github:Mendior/on-air-plasmoid";
       flake = false;
     };
-    # Claude Desktop + Claude Code CLI; packages expose a single hard-coded
-    # version per commit, bumped by `nix flake lock --update-input llm-agents`.
+    # Provides opencode; packages expose a single hard-coded version per
+    # commit, bumped by `nix flake lock --update-input llm-agents`.
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -16,11 +16,11 @@
     # Bump: edit the version in the URL, then `nix flake lock --update-input <name>`.
     # check versions with: `git ls-remote --tags https://github.com/CodebuffAI/codebuff-community | grep freebuff | awk '{print $2}' | sort -V`
     freebuff-cli-src = {
-      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.30/freebuff-linux-x64-baseline.tar.gz";
+      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.38/freebuff-linux-x64-baseline.tar.gz";
       flake = false;
     };
     freebuff-desktop-src = {
-      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.180/Freebuff-0.0.180-linux-x86_64.AppImage";
+      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.206/Freebuff-0.0.206-linux-x86_64.AppImage";
       flake = false;
     };
   };

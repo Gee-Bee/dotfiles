@@ -7,7 +7,7 @@
   users.users.${primaryUser} = {
     isNormalUser = true;
     description = lib.toUpper primaryUser;
-    linger = true;
+    linger = false; # null (the default) leaves an existing loginctl enable-linger in place
     extraGroups = [
       "networkmanager"
       "wheel"

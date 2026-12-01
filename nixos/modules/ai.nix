@@ -82,9 +82,6 @@ in
   };
 
   environment.systemPackages = [
-    # FHS wrapper also runs the generic binaries the app downloads at runtime
-    pkgs.llm-agents.claude-desktop # chat works on free accounts; project features need Pro/Max on the account
-    pkgs.llm-agents.claude-code # for repo work: terminal or a VS Code extension, not the desktop app
     opencode # wrapper above; do not also add pkgs.llm-agents.opencode (both install bin/opencode)
   ];
 }
