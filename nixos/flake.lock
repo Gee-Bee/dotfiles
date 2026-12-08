@@ -100,49 +100,17 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795963614,
-        "narHash": "sha256-n1a5xx+EsopmJXtW7iCKm/ZdWxndx4FJT8ZFpGbvkXo=",
+        "lastModified": 1796465000,
+        "narHash": "sha256-XLk/3XG8HewsCup96zvoSelliDgIY5J/uQJTBHFRLLk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9aa1957a97793db1ac0df0b9f6a9d1da286a24f9",
+        "rev": "c8885d2a398f53541d10ffc942829889bb43c941",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-25-11": {
-      "locked": {
-        "lastModified": 1782847189,
-        "narHash": "sha256-twXPFqFsrrY5r28Zh7Homgcp2gUMBgQ6WDS98Q/3xFI=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "b6018f87da91d19d0ab4cf979885689b469cdd41",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-25.11",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "on-air-plasmoid": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796013019,
-        "narHash": "sha256-N1SPy7bYOS1kkkdm6IRABywteLzlGjHFQNUylqFWhBc=",
-        "owner": "Mendior",
-        "repo": "on-air-plasmoid",
-        "rev": "d217cd15b7246520f35f8636771167c18abfc5b3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mendior",
-        "repo": "on-air-plasmoid",
         "type": "github"
       }
     },
@@ -151,9 +119,7 @@
         "freebuff-cli-src": "freebuff-cli-src",
         "freebuff-desktop-src": "freebuff-desktop-src",
         "llm-agents": "llm-agents",
-        "nixpkgs": "nixpkgs",
-        "nixpkgs-25-11": "nixpkgs-25-11",
-        "on-air-plasmoid": "on-air-plasmoid"
+        "nixpkgs": "nixpkgs"
       }
     },
     "systems": {

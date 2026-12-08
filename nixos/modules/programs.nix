@@ -48,8 +48,8 @@
         end
       '';
       shellAliases = {
-        nix-up   = "sudo nixos-rebuild switch --flake ~/src/dotfiles/nixos/#t530";
-        nix-test = "sudo nixos-rebuild test --flake ~/src/dotfiles/nixos/#t530";
+        nix-up   = "sudo nixos-rebuild switch --flake ~/src/dotfiles/nixos";
+        nix-test = "sudo nixos-rebuild test --flake ~/src/dotfiles/nixos";
       };
     };
     tmux = {
@@ -114,12 +114,10 @@
     firefox-devedition
     google-chrome
     lshw
-    kdePackages.yakuake
     kdePackages.kate
     kdePackages.qtmultimedia
     kdePackages.krdc
     mpv
-    nerd-fonts.hack
     vokoscreen-ng
     postman
     android-tools

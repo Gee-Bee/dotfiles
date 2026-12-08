@@ -1,11 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    nixpkgs-25-11.url = "github:NixOS/nixpkgs/nixos-25.11";
-    on-air-plasmoid = {
-      url = "github:Mendior/on-air-plasmoid";
-      flake = false;
-    };
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Provides opencode; packages expose a single hard-coded version per
     # commit, bumped by `nix flake lock --update-input llm-agents`.
     llm-agents = {
@@ -29,25 +24,31 @@
     {
       self,
       nixpkgs,
-      nixpkgs-25-11,
-      on-air-plasmoid,
       llm-agents,
       freebuff-cli-src,
       freebuff-desktop-src,
     }:
-    {
-      nixosConfigurations.t530 = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = {
-          inherit
-            nixpkgs-25-11
-            on-air-plasmoid
-            llm-agents
-            freebuff-cli-src
-            freebuff-desktop-src
+    let
+      specialArgs = {
+        inherit
+          llm-agents
+          freebuff-cli-src
+          freebuff-desktop-src
           ;
-        };
-        modules = [ ./configuration.nix ];
       };
+      mkHost =
+        name:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          inherit specialArgs;
+          modules = [
+            ./configuration.nix
+            ./hosts/${name}
+            { networking.hostName = name; }
+          ];
+        };
+    in
+    {
+      nixosConfigurations = nixpkgs.lib.genAttrs [ "t530" "t530i" ] mkHost;
     };
 }

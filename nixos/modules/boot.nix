@@ -29,7 +29,6 @@
       timeout = 1;
       grub = {
         enable = true;
-        device = "/dev/sda";
         configurationLimit = 10;
       };
     };
@@ -51,16 +50,16 @@
   };
 
   # eBPF scheduler tuned for desktop responsiveness; LAVD targets latency-critical workloads
-  services.scx = {
-    enable = true;
-    scheduler = "scx_lavd";
-  };
+  #services.scx = {
+  #  enable = true;
+  #  scheduler = "scx_lavd";
+  #};
 
   # systemd-coredump: no cost in normal operation, capped space (256M/dump, 512M total);
   # when disabled, the kernel instead writes raw core.<PID> dumps straight into $HOME.
   systemd.coredump = {
     enable = true;
-    settings.Coredump = {
+    settings.Coredump = { 
       ProcessSizeMax = "256M";
       ExternalSizeMax = "256M";
       MaxUse = "512M";
