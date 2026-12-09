@@ -1,7 +1,8 @@
 {
-  imports = [ ./hardware-configuration.nix ];
-
-  boot.loader.grub.device = "/dev/sda";
+  imports = [
+    ../default.nix
+    ./hardware-configuration.nix
+  ];
 
   # Stateful-data defaults from the initial install release; bump only after reading the release notes.
   system.stateVersion = "24.05";

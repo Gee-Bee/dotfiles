@@ -18,10 +18,8 @@
       pinentryPackage = pkgs.pinentry-qt;
     };
     ssh = {
-      # plain ssh-agent, SSH kept out of gpg-agent (duplicated keys + TTLs);
-      # ksshaskpass stores the passphrase in the KWallet pam_kwallet opens at login
+      # plain ssh-agent, SSH kept out of gpg-agent (duplicated keys + TTLs)
       startAgent = true;
-      askPassword = "${pkgs.kdePackages.ksshaskpass}/bin/ksshaskpass";
       extraConfig = "AddKeysToAgent yes"; # key loads into the agent on first use
     };
     neovim = {
@@ -69,8 +67,6 @@
     # which pairing silently fails.
     kdeconnect.enable = true;
   };
-  # kwallet-pam opens the wallet with the login password (sddm substacks login)
-  security.pam.services.login.kwallet.enable = true;
   programs.git = {
     enable = true;
     package = pkgs.gitFull;
@@ -114,15 +110,12 @@
     firefox-devedition
     google-chrome
     lshw
-    kdePackages.kate
-    kdePackages.qtmultimedia
-    kdePackages.krdc
+    remmina
     mpv
     vokoscreen-ng
     postman
     android-tools
     scrcpy
-    qtpass
     pass
     docker-buildx
     showmethekey

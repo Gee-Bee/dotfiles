@@ -16,21 +16,26 @@
       LC_TIME = "pl_PL.UTF-8";
     };
   };
-  console.keyMap = "pl2";
 
-  # Single source of truth for the layout: SDDM reads it via systemd-localed,
-  # compositors via the XKB_DEFAULT_* variables below.
+  # Single source of truth for the layout: systemd-localed, XKB_DEFAULT_* variables follows
   services.xserver.xkb = {
     layout = "pl";
     variant = "";
     options = "ctrl:swapcaps";
   };
 
-  # --- DISPLAY MANAGER ---
-  services.displayManager.sddm = {
+  # --- LOGIN ---
+  services.greetd = {
     enable = true;
-    wayland.enable = true;
+    settings.default_session = {
+      # command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd labwc";
+      command = "${pkgs.noctalia-greeter}/bin/noctalia-greeter-session";
+      user = "greeter";
+    };
   };
+
+  # Console (and thus tuigreet) follows the single xkb definition below
+  console.useXkbConfig = true;
 
   # --- DESKTOP SERVICES ---
   security.polkit.enable = true;
@@ -41,6 +46,7 @@
   };
 
   fonts = {
+    enableDefaultPackages = true;
     packages = [ pkgs.nerd-fonts.lilex ];
     fontconfig.defaultFonts.monospace = [ "Lilex Nerd Font Mono" ];
   };

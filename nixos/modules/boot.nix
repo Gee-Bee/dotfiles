@@ -49,12 +49,6 @@
     options = "--delete-older-than 30d";
   };
 
-  # eBPF scheduler tuned for desktop responsiveness; LAVD targets latency-critical workloads
-  #services.scx = {
-  #  enable = true;
-  #  scheduler = "scx_lavd";
-  #};
-
   # systemd-coredump: no cost in normal operation, capped space (256M/dump, 512M total);
   # when disabled, the kernel instead writes raw core.<PID> dumps straight into $HOME.
   systemd.coredump = {
