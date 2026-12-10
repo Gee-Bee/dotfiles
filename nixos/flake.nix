@@ -1,4 +1,11 @@
 {
+  nixConfig = {
+    extra-substituters = [ "https://cachix.org" ];
+    extra-trusted-public-keys = [
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Provides opencode; packages expose a single hard-coded version per
@@ -7,9 +14,11 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Native Wayland file manager by the Noctalia team (tracks cachix branch for prebuilt binaries).
+    luciole.url = "github:noctalia-dev/luciole/cachix";
     # Freebuff CLI and Desktop are separate, independently-versioned release trains (no flake).
     # Bump: edit the version in the URL, then `nix flake lock --update-input <name>`.
-    # check versions with: `git ls-remote --tags https://github.com/CodebuffAI/codebuff-community | grep freebuff | awk '{print $2}' | sort -V`
+    # check versions with: `git ls-remote --tags https://github.com | grep freebuff | awk '{print $2}' | sort -V`
     freebuff-cli-src = {
       url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.38/freebuff-linux-x64-baseline.tar.gz";
       flake = false;
@@ -20,22 +29,10 @@
     };
   };
 
-  outputs =
-    {
-      self,
-      nixpkgs,
-      llm-agents,
-      freebuff-cli-src,
-      freebuff-desktop-src,
-    }:
+  outputs = { self, nixpkgs, ... }@inputs:
     let
-      specialArgs = {
-        inherit
-          llm-agents
-          freebuff-cli-src
-          freebuff-desktop-src
-          ;
-      };
+      # Forward all flake inputs to NixOS modules without repeating their names.
+      specialArgs = removeAttrs inputs [ "self" "nixpkgs" ];
       mkHost =
         name:
         nixpkgs.lib.nixosSystem {

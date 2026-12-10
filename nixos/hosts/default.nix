@@ -9,5 +9,6 @@
 
   config = {
     boot.loader.grub.device = "/dev/sda";
+    nix.settings.accept-flake-config = true;
   };
 }
