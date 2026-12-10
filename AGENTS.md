@@ -39,3 +39,4 @@
 - Konfig per-user KDE: systemowe domyślne przez environment.etc."xdg/..." + narzędzie kde-reset (czyści ~/.config). Nie wprowadzać zapisów wprost do home.
 - Skrypty: fish, przez pkgs.writers.writeFishBin (bez ręcznego shebanga); w unitach systemd odwołania przez lib.getExe.
 - Zewnętrzne narzędzia w skryptach tylko po ścieżkach ${pkgs.x}/bin/...; opcjonalne w działającym systemie wołaj przez /run/current-system/sw/bin po teście obecności.
+- - **Declarative Config Precedence (`environment.etc` vs `$HOME`)**: Whenever adding or modifying a system-wide config file under `environment.etc` whose application also reads a higher-priority user override in `$HOME` (e.g., `~/.config/...` or `~/.local/state/...`), add a corresponding `r %h/...` cleanup rule to `systemd.user.tmpfiles.rules` so stale user-level files never shadow the declarative `/etc` configuration.

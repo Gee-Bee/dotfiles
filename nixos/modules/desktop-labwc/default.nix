@@ -37,6 +37,9 @@
 
   systemd.user.tmpfiles.rules = [
     "r %h/.local/state/noctalia/settings.toml"
+    "r %h/.config/noctalia/config.toml"
+    "r %h/.config/labwc/rc.xml"
+    "r %h/.config/labwc/autostart"
     "r %h/.config/foot/foot.ini"
     "r %h/.config/kanshi/config"
   ];

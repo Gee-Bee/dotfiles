@@ -61,6 +61,9 @@ in
 
   # System config has the highest precedence: no user or project file can override it.
   environment.etc."opencode/opencode.json".source = opencodeConfig;
+  systemd.user.tmpfiles.rules = [
+    "r %h/.config/opencode/opencode.json"
+  ];
 
   # --- LLM GATEWAY (LITELLM → GEMINI + NVIDIA NIM FREE TIERS) ---
   # Add a key: append it to gemini_keys / nvidia_keys in providerKeysFile, then
