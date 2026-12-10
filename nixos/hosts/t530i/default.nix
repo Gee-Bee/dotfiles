@@ -7,7 +7,9 @@
   # Stateful-data defaults from the initial install release; bump only after reading the release notes.
   system.stateVersion = "25.11";
 
-  labwc.outputSetup = ''
-    wlr-randr --output LVDS-1 --scale 1.5
+  environment.etc."kanshi/config".text = ''
+    profile laptop {
+      output LVDS-1 enable scale 1.5 position 0,0
+    }
   '';
 }
