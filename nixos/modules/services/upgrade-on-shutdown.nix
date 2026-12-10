@@ -1,57 +1,44 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, primaryUser, ... }:
 
 let
   upgradeScript = pkgs.writers.writeFishBin "upgrade-on-shutdown" ''
+    # Trailing slash checks the /nix/store target mtime rather than the /run symlink created on every boot.
+    test -n (${pkgs.findutils}/bin/find /run/current-system/ -maxdepth 0 -mtime -7); and exit 0
+    test -d "${config.flakeDir}"; or exit 1
 
-    function log
-      echo ">>> $argv"
-    end
+    cd "${config.flakeDir}"
+    # Run as primaryUser so nix's libgit2 ownership check passes and Git commits keep user permissions.
+    ${pkgs.util-linux}/bin/runuser -u ${primaryUser} -- \
+      ${pkgs.nix}/bin/nix flake update --commit-lock-file; or exit 1
 
-    # /run/current-system's own mtime updates on every switch, so this is
-    # true whenever the running generation is younger than 7 days.
-    if test -n (${pkgs.findutils}/bin/find /run/current-system -mtime -7)
-      log "System updated within the last 7 days. Skipping."
-      exit 0
-    end
-
-    log "More than a week since the last update. Resolving repository..."
-    set -l repo (${pkgs.nix}/bin/nix flake metadata flake:self --json | ${pkgs.jq}/bin/jq -r '.path')
-
-    if not test -d "$repo"
-      log "Error: could not resolve live repository path. Aborting."
-      exit 1
-    end
-
-    cd "$repo"
-    log "Updating flake.lock with auto-commit..."
-
-    if not ${pkgs.nix}/bin/nix flake update --commit-lock-file
-      log "Error: network unreachable or flake update failed. Aborting."
-      exit 1
-    end
-
-    ${config.system.build.nixos-rebuild}/bin/nixos-rebuild boot --flake .
-    log "Upgrade completed and committed to Git. See you tomorrow!"
+    # path:. bypasses libgit2 repository ownership checks when nixos-rebuild runs as root.
+    ${config.system.build.nixos-rebuild}/bin/nixos-rebuild boot --flake path:.
   '';
 in
 {
-  # Weekly rebuild at shutdown is acceptable on a docked workstation — deliberately ExecStop, not a timer.
-  systemd.services.upgrade-on-shutdown = {
-    description = "NixOS Flake Upgrade on Shutdown (Weekly Pure with Git Commit)";
+  options.services.upgrade-on-shutdown.enable =
+    lib.mkEnableOption "weekly NixOS flake upgrade on shutdown";
 
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-    before = [ "shutdown.target" "reboot.target" "poweroff.target" ];
-    conflicts = [ "shutdown.target" "reboot.target" "poweroff.target" ];
-    wantedBy = [ "multi-user.target" ]; # must be ACTIVE during normal runtime for ExecStop to fire on shutdown
+  config = lib.mkIf config.services.upgrade-on-shutdown.enable {
+    # Weekly rebuild at shutdown is acceptable on a docked workstation — deliberately ExecStop, not a timer.
+    systemd.services.upgrade-on-shutdown = {
+      description = "NixOS Flake Upgrade on Shutdown";
+      path = [ pkgs.git pkgs.nix ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      before = [ "shutdown.target" "reboot.target" "poweroff.target" ];
+      conflicts = [ "shutdown.target" "reboot.target" "poweroff.target" ];
+      wantedBy = [ "multi-user.target" ]; # must stay active during runtime so ExecStop fires on shutdown
 
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStop = lib.getExe upgradeScript;
-      TimeoutStopSec = "30min";
-      StandardOutput = "journal+console";
-      StandardError = "journal+console";
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStop = lib.getExe upgradeScript;
+        TimeoutStopSec = "30min";
+        # Show progress on the console during shutdown so it does not look frozen.
+        StandardOutput = "journal+console";
+        StandardError = "journal+console";
+      };
     };
   };
 }
