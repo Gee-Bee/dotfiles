@@ -57,4 +57,8 @@
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_OPTIONS = config.services.xserver.xkb.options;
   };
+
+  environment.systemPackages = with pkgs; [
+    wl-clipboard
+  ];
 }
