@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <!-- 2 desktops: matches C-F1/C-F2 without reaching far down the F-row -->
+  <desktops>
+    <number>2</number>
+  </desktops>
+
+  <windowRules>
+    <!-- Dropdown footclient: sized via fullscreen option; hidden from Alt+Tab and taskbar -->
+    <windowRule identifier="dropdown-term">
+      <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <skipTaskbar>yes</skipTaskbar>
+    </windowRule>
+  </windowRules>
+
+  <keyboard>
+    <!-- labwc base: keeps A-Tab, A-S-Tab, A-F4, TTY (C-A-F1..F12); binds below override -->
+    <default />
+
+    <!-- Custom (Yakuake): Close leaves tmux alive; fullscreen option avoids resize jump -->
+    <keybind key="C-apostrophe">
+      <action name="ForEach">
+        <query identifier="dropdown-term"/>
+        <then><action name="Close"/></then>
+        <none>
+          <action name="Execute">
+            <command>footclient --fullscreen --app-id dropdown-term</command>
+          </action>
+        </none>
+      </action>
+    </keybind>
+
+    <!-- Noctalia / KRunner habit: overrides labwc default A-space (client-menu) -->
+    <keybind key="A-space">
+      <action name="Execute"><command>noctalia msg panel-toggle launcher</command></action>
+    </keybind>
+    <!-- Noctalia labwc default -->
+    <keybind key="W-s">
+      <action name="Execute"><command>noctalia msg panel-toggle control-center</command></action>
+    </keybind>
+    <!-- Noctalia labwc default -->
+    <keybind key="W-comma">
+      <action name="Execute"><command>noctalia msg settings-toggle</command></action>
+    </keybind>
+    <!-- Cross-DE convention (Windows/GNOME/KDE); avoids Win for frequent binds elsewhere -->
+    <keybind key="W-v">
+      <action name="Execute"><command>noctalia msg panel-toggle clipboard</command></action>
+    </keybind>
+    <!-- KDE / Windows habit: session menu -->
+    <keybind key="C-A-Delete">
+      <action name="Execute"><command>noctalia msg panel-toggle session</command></action>
+    </keybind>
+
+    <!-- Noctalia built-in capture (no grim/wayshot) -->
+    <keybind key="Print">
+      <action name="Execute"><command>noctalia msg screenshot-region</command></action>
+    </keybind>
+    <keybind key="C-Print">
+      <action name="Execute"><command>noctalia msg screenshot-region --annotate</command></action>
+    </keybind>
+    <keybind key="S-Print">
+      <action name="Execute"><command>noctalia msg screenshot-fullscreen</command></action>
+    </keybind>
+
+    <!-- KDE habit: replaces A-space client-menu lost to launcher -->
+    <keybind key="A-F3">
+      <action name="ShowMenu" menu="client-menu"/>
+    </keybind>
+
+    <!-- KDE habit: direct desktop switch; keeps C-1/2 for browser tabs -->
+    <keybind key="C-F1"><action name="GoToDesktop" to="1"/></keybind>
+    <keybind key="C-F2"><action name="GoToDesktop" to="2"/></keybind>
+    <keybind key="C-S-F1"><action name="SendToDesktop" to="1"/></keybind>
+    <keybind key="C-S-F2"><action name="SendToDesktop" to="2"/></keybind>
+
+    <!-- KDE grid feel: labwc desktops are 1D, mapped to left/right -->
+    <keybind key="C-A-Up"><action name="GoToDesktop" to="left"/></keybind>
+    <keybind key="C-A-Down"><action name="GoToDesktop" to="right"/></keybind>
+
+    <!-- Window state and halves (Prior=PgUp, Next=PgDn) -->
+    <keybind key="W-Prior"><action name="ToggleMaximize"/></keybind>
+    <keybind key="W-Next"><action name="Iconify"/></keybind>
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left"/></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right"/></keybind>
+
+    <!-- Same-app window switcher -->
+    <keybind key="W-Tab"><action name="NextWindow" identifier="current"/></keybind>
+    <keybind key="W-S-Tab"><action name="PreviousWindow" identifier="current"/></keybind>
+  </keyboard>
+</labwc_config>

@@ -11,7 +11,7 @@ in
   imports = [
     ./modules/boot.nix
     ./modules/desktop.nix
-    ./modules/desktop-labwc.nix
+    ./modules/desktop-labwc
     ./modules/networking.nix
     ./modules/audio-bluetooth.nix
     ./modules/users.nix
