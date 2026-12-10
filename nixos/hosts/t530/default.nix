@@ -7,7 +7,10 @@
   # Stateful-data defaults from the initial install release; bump only after reading the release notes.
   system.stateVersion = "24.05";
 
-  services.upgrade-on-shutdown.enable = true;
+  services = {
+    upgrade-on-shutdown.enable = true;
+    battery-charge-thresholds = { enable = true; start = 45; stop = 50; };
+  };
 
   # Laptop panel is offset down so its bottom edge lines up with the taller external screens.
   environment.etc."kanshi/config".text = ''

@@ -19,8 +19,9 @@ in
     ./modules/ai-freebuff.nix
     ./modules/ai.nix
     ./modules/nix-on-droid.nix
-    ./modules/services/upgrade-on-shutdown.nix
+    ./modules/services/battery-charge-thresholds.nix
     ./modules/services/thumbnails-pregeneration.nix
+    ./modules/services/upgrade-on-shutdown.nix
   ];
 
   time.timeZone = "Europe/Warsaw";
