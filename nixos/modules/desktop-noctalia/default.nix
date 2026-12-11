@@ -1,0 +1,67 @@
+{ config, pkgs, lib, luciole, umbriel, ... }:
+
+{
+  imports = [ umbriel.nixosModules.default ];
+
+  programs.umbriel.enable = true;
+  programs.labwc.enable = true; # fallback Wayland session selectable in greeter
+
+  services = {
+    gvfs.enable = true; # trash and virtual mounts in Luciole
+    udisks2.enable = true; # removable media backend (CD/DVD, USB)
+    oo7.enable = true; # lightweight Secret Service daemon
+  };
+
+  security.polkit.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    noctalia
+    foot
+    kanshi
+    adw-gtk3 # matches Noctalia GTK color templates
+    lxqt.lxqt-policykit # graphical Polkit prompt agent
+    poppler-utils # PDF previews and thumbnails in Luciole
+    bubblewrap # sandboxes external thumbnailers in Luciole
+    luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
+
+  environment.etc = {
+    # Reference configs exposed in /etc for [include] and Ctrl+Click inspection in VS Code
+    "xdg/umbriel/defaults.toml".source =
+      "${umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/umbriel/config.toml";
+    "xdg/labwc/defaults.xml".source =
+      "${pkgs.labwc}/share/doc/labwc/rc.xml.all";
+
+    # Bridge XCURSOR_THEME from desktop.nix (var expansion in toml only in [include])
+    "xdg/umbriel/nix.toml".text = ''
+      [input.cursor]
+      theme = "${config.environment.sessionVariables.XCURSOR_THEME}"
+    '';
+
+    # Startup services for fallback Labwc session (Umbriel uses its own autostart)
+    "xdg/labwc/autostart".text = ''
+      kanshi -c /etc/kanshi/config &
+      noctalia &
+      foot --server &
+      lxqt-policykit-agent &
+    '';
+
+    "xdg/foot/foot.ini".text = ''
+      [main]
+      shell=tmux new -A
+      font=${builtins.head config.fonts.fontconfig.defaultFonts.monospace}:size=12
+    '';
+  };
+
+  # Symlink repo configs for live edits; remove user overrides for /etc-managed files
+  systemd.user.tmpfiles.rules =
+    let dir = "${config.flakeDir}/modules/${builtins.baseNameOf ./.}"; in [
+      "r %h/.local/state/noctalia/settings.toml"
+      "r %h/.config/foot/foot.ini"
+      "r %h/.config/kanshi/config"
+      "L+ %h/.config/noctalia/config.toml - - - - ${dir}/noctalia.toml" # auto-reloads on save
+      "R! %h/.config/umbriel" # replace directory with symlink so [include] resolves in repo
+      "L+ %h/.config/umbriel - - - - ${dir}/umbriel" # auto-reloads on save
+      "L+ %h/.config/labwc/rc.xml - - - - ${dir}/labwc.xml" # reload with: labwc --reconfigure
+    ];
+}

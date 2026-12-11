@@ -29,7 +29,8 @@
     enable = true;
     settings.default_session = {
       # command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd labwc";
-      command = "${pkgs.noctalia-greeter}/bin/noctalia-greeter-session";
+      # Default to Umbriel; Labwc remains selectable in greeter as fallback
+      command = "${pkgs.noctalia-greeter}/bin/noctalia-greeter-session  -- --session umbriel";
       user = "greeter";
     };
   };
@@ -56,9 +57,13 @@
     NIXOS_OZONE_WL = "1"; # Electron/Chromium natively on Wayland — no blurry Xwayland scaling
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_OPTIONS = config.services.xserver.xkb.options;
+    XCURSOR_THEME = "Bibata-Modern-Classic";
+    QT_QPA_PLATFORMTHEME = "qt6ct"; # tells Qt apps to read qt6ct/Noctalia palette
   };
 
   environment.systemPackages = with pkgs; [
     wl-clipboard
+    bibata-cursors # consistent scaled cursor across Wayland/XWayland
+    qt6Packages.qt6ct # applies Noctalia color templates to Qt6 apps
   ];
 }

@@ -1,0 +1,25 @@
+# Ctrl+Click paths below in VS Code to inspect referenced files
+[include]
+files = [
+  "/etc/xdg/umbriel/defaults.toml",
+  "/etc/xdg/umbriel/nix.toml",
+  # "dropdown_terminal.toml",
+]
+
+[general]
+autostart = [
+  "kanshi -c /etc/kanshi/config",
+  "noctalia",
+  "foot --server",
+  "lxqt-policykit-agent",
+]
+
+[input.cursor]
+theme = "Bibata-Modern-Classic"
+
+[appearance.blur]
+# Disable to keep Intel HD 4000 smooth on T530/T530i
+# enabled = false
+
+[keybinds]
+"Mod+Return" = { action = "spawn footclient", repeat = false }

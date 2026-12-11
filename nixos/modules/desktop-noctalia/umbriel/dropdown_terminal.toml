@@ -1,0 +1,21 @@
+# General-purpose scratchpad ('default' is a reserved name in Umbriel)
+[[scratchpad]]
+name = "general"
+
+# Dedicated dropdown terminal scratchpad
+[[scratchpad]]
+name = "terminal"
+spawn_when_empty = "footclient --app-id dropdown-term"
+capture_launches = false
+layout.mode = "dwindle"
+
+[keybinds]
+# Disable default kitty bind from defaults.toml
+"Mod+Return" = "spawn true"
+"Ctrl+apostrophe" = "scratchpad-toggle terminal"
+
+# Rebind default scratchpad keys from defaults.toml to 'general'
+"Mod+Shift+Space" = { action = "window-move-to-scratchpad general", repeat = false }
+"Mod+Space" = "scratchpad-toggle general"
+"Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad general", repeat = false }
+"Mod+Tab" = "scratchpad-focus-next general"

@@ -5,7 +5,15 @@
     <number>2</number>
   </desktops>
 
+  <theme>
+    <name>noctalia</name>
+  </theme>
+
   <windowRules>
+    <!-- Let Luciole draw its native Noctalia headerbar instead of Openbox SSD -->
+    <windowRule identifier="dev.noctalia.Luciole">
+      <serverDecoration>no</serverDecoration>
+    </windowRule>
     <!-- Dropdown footclient: sized via fullscreen option; hidden from Alt+Tab and taskbar -->
     <windowRule identifier="dropdown-term">
       <skipWindowSwitcher>yes</skipWindowSwitcher>

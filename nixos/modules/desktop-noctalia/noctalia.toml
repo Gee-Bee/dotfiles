@@ -1,0 +1,9 @@
+[bar.default]
+auto_hide = true
+reserve_space = false
+show_on_workspace_switch = false
+
+# Generate matching color schemes on day/night theme switches
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = ["labwc", "gtk", "qt"]
