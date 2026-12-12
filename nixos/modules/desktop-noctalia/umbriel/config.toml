@@ -1,4 +1,3 @@
-# Ctrl+Click paths below in VS Code to inspect referenced files
 [include]
 files = [
   "/etc/xdg/umbriel/defaults.toml",
@@ -8,6 +7,8 @@ files = [
 ]
 
 [general]
+# https://docs.noctalia.dev/noctalia/compositor-settings/umbriel/#autostart-noctalia
+# Runs once on session start; lxqt-policykit-agent handles GUI sudo prompts (Windows UAC / KDE Polkit).
 autostart = [
   "kanshi -c /etc/kanshi/config",
   "noctalia",
@@ -16,9 +17,33 @@ autostart = [
 ]
 
 [appearance.blur]
-# Disable to keep Intel HD 4000 smooth on T530/T530i
+# https://docs.noctalia.dev/umbriel/effects/
+# Disable if multi-pass blur taxes Intel HD 4000 on ThinkPad T530i.
 # enabled = false
 
 [keybinds]
 # dropdown_terminal in scratchpad
 # "Mod+Return" = { action = "spawn footclient", repeat = false }
+
+# https://docs.noctalia.dev/umbriel/keybinds/#example-noctalia-shell-integration
+# Clipboard history manager (Windows Win+V, KDE Klipper Meta+V).
+"Mod+V" = "spawn noctalia msg panel-toggle clipboard"
+
+# https://docs.noctalia.dev/noctalia/compositor-settings/umbriel/#ipc-keybinds
+# Visual MRU window switcher across workspaces and minimized windows (Windows / KDE / GNOME / macOS Cmd+Tab).
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+
+# https://docs.noctalia.dev/noctalia/ipc/surfaces/
+# Region screenshot with annotation overlay (Windows Win+Shift+S Snipping Tool / macOS Cmd+Shift+4).
+"Print" = "spawn noctalia msg screenshot-annotate"
+# Fullscreen capture (KDE Spectacle Meta+Shift+Print / macOS Cmd+Shift+3).
+"Shift+Print" = "spawn noctalia msg screenshot-fullscreen"
+
+# https://docs.noctalia.dev/umbriel/keybinds/#cheatsheet
+# On-screen overlay of active Umbriel keybinds while learning (GitHub / Discord ? / tiling WMs Super+?).
+"Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# https://docs.noctalia.dev/umbriel/keybinds/#special-keys
+# Hold Super + TrackPoint middle button to drag-scroll the window strip (ThinkPad TrackPoint scroll extended to 2D strip).
+"Mod+MouseMiddle" = "layout-scroll-drag"
