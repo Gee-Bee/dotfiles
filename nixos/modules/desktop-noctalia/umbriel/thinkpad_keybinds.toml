@@ -1,0 +1,26 @@
+# Hardware function keys for ThinkPad T530 & Lenovo TrackPoint Keyboard II (Bluetooth)
+# Note: Vol-, Vol+, Mute, Brightness, and Media (Prev/Play/Next) are omitted
+# because XF86Audio* and XF86MonBrightness* are already bound in /etc/xdg/umbriel/defaults.toml.
+
+[keybinds]
+# Mic mute (T530 top row / BT Keyboard II F4)
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+
+# T530 Fn+F3 (Lock) — hex keysym 0x1008ff2d avoids xkbcommon case-collision with XF86Screensaver
+"0x1008ff2d" = { action = "spawn noctalia msg session lock", allow_when_locked = true, repeat = false }
+
+# Main system hub button: T530 ThinkVantage & BT Keyboard II F12 (Star) -> Control Center Home
+"XF86Launch1" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"XF86Favorites" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+
+# T530 Fn+F6 (Headset/Camera) -> Control Center Audio tab
+"XF86WebCam" = { action = "spawn noctalia msg panel-toggle control-center audio", repeat = false }
+
+# T530 Fn+F7 & BT Keyboard II F7 (Dual display) -> Control Center Monitor tab
+"XF86Display" = { action = "spawn noctalia msg panel-toggle control-center monitor", repeat = false }
+
+# BT Keyboard II F9 (Wrench) -> Noctalia Settings
+"XF86Tools" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+
+# BT Keyboard II F11 (Notifications) -> Control Center Notifications tab
+"XF86NotificationCenter" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }

@@ -3,7 +3,8 @@
 files = [
   "/etc/xdg/umbriel/defaults.toml",
   "/etc/xdg/umbriel/nix.toml",
-  # "dropdown_terminal.toml",
+  "dropdown_terminal.toml",
+  "thinkpad_keybinds.toml",
 ]
 
 [general]
