@@ -35,16 +35,12 @@
     };
   };
 
-  # Console (and thus tuigreet) follows the single xkb definition below
+  # Console (and thus tuigreet) follows the single xkb definition above
   console.useXkbConfig = true;
 
   # --- DESKTOP SERVICES ---
   security.polkit.enable = true;
   services.upower.enable = true;
-  xdg.portal = {
-    enable = true;
-    config.common.default = "*";
-  };
 
   fonts = {
     enableDefaultPackages = true;

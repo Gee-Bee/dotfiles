@@ -12,6 +12,15 @@
     oo7.enable = true; # lightweight Secret Service daemon
   };
 
+  xdg.portal = {
+    enable = true;
+    config.common = {
+      default = [ "umbriel" "wlr" "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+      "org.freedesktop.impl.portal.Secret" = [ "oo7" ];
+    };
+  };
+
   environment.systemPackages = with pkgs; [
     noctalia
     foot
