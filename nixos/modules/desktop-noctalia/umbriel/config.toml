@@ -14,9 +14,6 @@ autostart = [
   "lxqt-policykit-agent",
 ]
 
-[input.cursor]
-theme = "Bibata-Modern-Classic"
-
 [appearance.blur]
 # Disable to keep Intel HD 4000 smooth on T530/T530i
 # enabled = false

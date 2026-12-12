@@ -18,6 +18,7 @@ in
     ./modules/programs.nix
     ./modules/ai-freebuff.nix
     ./modules/ai.nix
+    ./modules/iphone.nix
     ./modules/nix-on-droid.nix
     ./modules/services/battery-charge-thresholds.nix
     ./modules/services/thumbnails-pregeneration.nix

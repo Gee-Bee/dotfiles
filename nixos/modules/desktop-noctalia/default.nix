@@ -12,8 +12,6 @@
     oo7.enable = true; # lightweight Secret Service daemon
   };
 
-  security.polkit.enable = true;
-
   environment.systemPackages = with pkgs; [
     noctalia
     foot
@@ -62,6 +60,8 @@
       "L+ %h/.config/noctalia/config.toml - - - - ${dir}/noctalia.toml" # auto-reloads on save
       "R! %h/.config/umbriel" # replace directory with symlink so [include] resolves in repo
       "L+ %h/.config/umbriel - - - - ${dir}/umbriel" # auto-reloads on save
+      "R! %h/.local/share/noctalia/plugins"
+      "R! %h/.config/noctalia/plugins"
       "L+ %h/.config/labwc/rc.xml - - - - ${dir}/labwc.xml" # reload with: labwc --reconfigure
     ];
 }
