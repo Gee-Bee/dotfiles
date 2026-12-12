@@ -9,6 +9,10 @@ spawn_when_empty = "footclient --app-id dropdown-term"
 capture_launches = false
 layout.mode = "dwindle"
 
+[[window_rule]]
+match.app_id = "dropdown-term"
+border_width = 0
+
 [keybinds]
 # Disable default kitty bind from defaults.toml
 "Mod+Return" = "spawn true"

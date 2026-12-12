@@ -20,4 +20,5 @@ autostart = [
 # enabled = false
 
 [keybinds]
-"Mod+Return" = { action = "spawn footclient", repeat = false }
+# dropdown_terminal in scratchpad
+# "Mod+Return" = { action = "spawn footclient", repeat = false }
