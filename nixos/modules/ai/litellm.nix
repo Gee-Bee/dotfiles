@@ -1,4 +1,4 @@
-{ lib, pkgs, primaryUser, ... }:
+{ config, lib, pkgs, primaryUser, ... }:
 
 let
   # Gateway aliases per role; OpenCode and the router fallbacks refer to these.
@@ -17,10 +17,8 @@ let
   };
   nimBase = "https://integrate.api.nvidia.com/v1";
 
-  # Secrets repo: master key (single line, no trailing newline) + provider keys (yaml).
-  secretsDir = "/home/${primaryUser}/src/.dotfiles";
-  masterKeyFile = "${secretsDir}/litellm-master-key";
-  providerKeysFile = "${secretsDir}/litellm-keys.yaml";
+  masterKeyFile = "${config.secretsDir}/litellm-master-key";
+  providerKeysFile = "${config.secretsDir}/litellm-keys.yaml";
 
   port = 4000; # what clients connect to
   backendPort = 4001; # litellm itself, started on demand
