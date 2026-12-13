@@ -16,9 +16,7 @@ in
     ./modules/audio-bluetooth.nix
     ./modules/users.nix
     ./modules/programs.nix
-    ./modules/ai-litellm.nix
-    ./modules/ai-freebuff.nix
-    ./modules/ai.nix
+    ./modules/ai
     ./modules/iphone.nix
     ./modules/nix-on-droid.nix
     ./modules/services/battery-charge-thresholds.nix
