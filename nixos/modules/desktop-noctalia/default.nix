@@ -12,8 +12,10 @@
     oo7.enable = true; # lightweight Secret Service daemon
   };
 
-  xdg.portal = {
+ xdg.portal = {
     enable = true;
+   # Registers luciole.portal for FileChooser (also exposes luciole binary and .desktop)
+   extraPortals = [ luciole.packages.${pkgs.stdenv.hostPlatform.system}.default ];
     config.common = {
       default = [ "umbriel" "wlr" "gtk" ];
       "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
@@ -29,7 +31,6 @@
     lxqt.lxqt-policykit # graphical Polkit prompt agent
     poppler-utils # PDF previews and thumbnails in Luciole
     bubblewrap # sandboxes external thumbnailers in Luciole
-    luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   environment.etc = {
