@@ -1,7 +1,6 @@
 { pkgs, ... }:
 
 {
-  # USB communication with iOS devices
   services.usbmuxd.enable = true;
 
   # HEIC photo and MOV video thumbnails in Luciole
@@ -10,9 +9,9 @@
     ffmpegthumbnailer
   ];
 
-  # Auto-mount root iOS media (DCIM) whenever GVfs detects an iPhone
+  # Mount DCIM and re-enumerate USB (for ipheth tethering) on plug-in or unlock
   systemd.user.services.ios-automount = {
-    description = "Auto-mount iOS media storage (DCIM)";
+    description = "Auto-mount iOS storage and trigger USB tethering on unlock";
     wantedBy = [ "default.target" ];
     serviceConfig = {
       Restart = "always";
@@ -21,9 +20,11 @@
         ${pkgs.glib}/bin/gdbus monitor --session --dest org.gtk.vfs.AfcVolumeMonitor |
         while read -r line; do
           case "$line" in *VolumeAdded*)
-            for id in $(${pkgs.libimobiledevice}/bin/idevice_id -l); do
-              ${pkgs.glib}/bin/gio mount "afc://$id/" || true
-            done
+            udid=$(${pkgs.libimobiledevice}/bin/idevice_id -l | head -n1)
+            [ -z "$udid" ] && continue
+            ${pkgs.glib}/bin/gio mount "afc://$udid/" 2>/dev/null && continue
+            ${pkgs.libimobiledevice}/bin/idevicenotificationproxy -u "$udid" observe com.apple.mobile.lockdown.trusted_host_attached | grep -qm1 trusted_host_attached &&
+              ${pkgs.usbutils}/bin/usbreset "SN:''${udid//-}" || true
           ;; esac
         done
       '';
