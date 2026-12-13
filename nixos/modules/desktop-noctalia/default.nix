@@ -28,7 +28,6 @@
     foot
     kanshi
     adw-gtk3 # matches Noctalia GTK color templates
-    lxqt.lxqt-policykit # graphical Polkit prompt agent
     poppler-utils # PDF previews and thumbnails in Luciole
     bubblewrap # sandboxes external thumbnailers in Luciole
   ];
@@ -51,7 +50,6 @@
       kanshi -c /etc/kanshi/config &
       noctalia &
       foot --server &
-      lxqt-policykit-agent &
     '';
 
     "xdg/foot/foot.ini".text = ''
