@@ -80,9 +80,6 @@
     ];
   };
 
-  # NVS 5400M is Fermi: legacy_470 dropped it and legacy_390 (the correct branch) has been
-  # broken in nixpkgs for years — nouveau with default videoDrivers is the only workable option.
-
   # SSD block-layer tuning: kyber scheduler, no entropy contribution from disk reads
   services.udev.extraRules = ''
     ACTION=="add|change", KERNEL=="sd[a-z]*|mmcblk[0-9]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="kyber"

@@ -9,6 +9,11 @@
     ffmpegthumbnailer
   ];
 
+  # Enable higher USB charging current (Fast instead of 500mA Trickle) for iOS devices
+  services.udev.extraRules = ''
+    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="apple_mfi_fastcharge*", ATTR{charge_type}="Fast"
+  '';
+
   # Mount DCIM and re-enumerate USB (for ipheth tethering) on plug-in or unlock
   systemd.user.services.ios-automount = {
     description = "Auto-mount iOS storage and trigger USB tethering on unlock";
