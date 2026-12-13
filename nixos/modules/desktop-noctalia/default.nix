@@ -57,6 +57,9 @@
       [main]
       shell=tmux new -A
       font=${builtins.head config.fonts.fontconfig.defaultFonts.monospace}:size=12
+
+      [colors-dark]
+      alpha=0.7
     '';
   };
 

@@ -8,6 +8,7 @@ name = "terminal"
 spawn_when_empty = "footclient --app-id dropdown-term"
 capture_launches = false
 layout.mode = "dwindle"
+layout.gap = 0
 
 [[window_rule]]
 match.app_id = "dropdown-term"
