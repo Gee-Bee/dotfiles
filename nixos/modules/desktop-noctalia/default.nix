@@ -1,4 +1,4 @@
-{ config, pkgs, lib, luciole, umbriel, ... }:
+{ config, pkgs, luciole, umbriel, ... }:
 
 {
   imports = [ umbriel.nixosModules.default ];

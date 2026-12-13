@@ -20,7 +20,6 @@ in
     ./modules/iphone.nix
     ./modules/nix-on-droid.nix
     ./modules/services/battery-charge-thresholds.nix
-    ./modules/services/thumbnails-pregeneration.nix
     ./modules/services/upgrade-on-shutdown.nix
   ];
 

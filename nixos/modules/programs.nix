@@ -96,7 +96,7 @@
   '';
   # Resolves inside FHS sandboxes (vscode.fhs); a direct /etc/gitconfig target dangles there.
   systemd.tmpfiles.rules = [
-    "L+ /home/${primaryUser}/.gitconfig - - - - /etc/static/gitconfig"
+    "L+ %h/.gitconfig - - - - /etc/static/gitconfig"
   ];
 
   # --- SYSTEM PACKAGES ---
