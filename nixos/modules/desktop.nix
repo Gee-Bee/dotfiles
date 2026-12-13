@@ -54,12 +54,10 @@
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_OPTIONS = config.services.xserver.xkb.options;
     XCURSOR_THEME = "Bibata-Modern-Classic";
-    QT_QPA_PLATFORMTHEME = "qt6ct"; # tells Qt apps to read qt6ct/Noctalia palette
   };
 
   environment.systemPackages = with pkgs; [
     wl-clipboard
     bibata-cursors # consistent scaled cursor across Wayland/XWayland
-    qt6Packages.qt6ct # applies Noctalia color templates to Qt6 apps
   ];
 }

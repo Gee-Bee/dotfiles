@@ -1,4 +1,4 @@
-{ config, pkgs, luciole, umbriel, ... }:
+{ config, pkgs, primaryUser, luciole, umbriel, ... }:
 
 {
   imports = [ umbriel.nixosModules.default ];
@@ -23,11 +23,17 @@
     };
   };
 
+  environment.sessionVariables = {
+    QT_QPA_PLATFORMTHEME = "qt6ct"; # tells Qt6 apps to read qt6ct/Noctalia palette
+  };
+
   environment.systemPackages = with pkgs; [
     noctalia
     foot
     kanshi
     adw-gtk3 # matches Noctalia GTK color templates
+    kdePackages.qt6ct # applies Noctalia color templates to Qt6 apps
+    kdePackages.breeze # rounded Qt6 widget style
     poppler-utils # PDF previews and thumbnails in Luciole
     bubblewrap # sandboxes external thumbnailers in Luciole
   ];
@@ -60,6 +66,20 @@
       [colors-dark]
       alpha=0.7
     '';
+
+    # Unpatched qt6ct lacks KColorScheme icon recoloring for Breeze; Adwaita keeps menu/toolbar icons
+    # readable in both themes, while hiding hardcoded dark Breeze standard button icons.
+    "xdg/qt6ct/qt6ct.conf".text = ''
+      [Appearance]
+      color_scheme_path=/home/${primaryUser}/.config/qt6ct/colors/noctalia.conf
+      custom_palette=true
+      icon_theme=Adwaita
+      style=Breeze
+
+      [Interface]
+      dialog_buttons_have_icons=false
+    '';
+
   };
 
   # Symlink repo configs for live edits; remove user overrides for /etc-managed files
@@ -74,5 +94,6 @@
       "R! %h/.local/share/noctalia/plugins"
       "R! %h/.config/noctalia/plugins"
       "L+ %h/.config/labwc/rc.xml - - - - ${dir}/labwc.xml" # reload with: labwc --reconfigure
+      "r %h/.config/qt6ct/qt6ct.conf"
     ];
 }

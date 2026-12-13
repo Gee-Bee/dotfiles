@@ -10,4 +10,4 @@ show_on_workspace_switch = false
 # Verify valid template IDs with: `noctalia theme --list-templates`
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["labwc", "gtk3", "gtk4", "umbriel", "luciole"]
+builtin_ids = ["labwc", "gtk3", "gtk4", "umbriel", "luciole", "qt"]

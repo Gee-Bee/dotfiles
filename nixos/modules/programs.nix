@@ -113,7 +113,7 @@
     postman
     android-tools
     scrcpy
-    pass
+    pass qtpass
     docker-buildx
     showmethekey
     ffmpeg
