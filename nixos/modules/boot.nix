@@ -9,7 +9,7 @@
       "loglevel=4"
       "nowatchdog"
     ];
-    kernelPackages = pkgs.linuxPackages_latest; # latest kernel branch for full sched_ext support
+    kernelPackages = pkgs.linuxPackages_latest;
     kernel.sysctl = {
       "vm.swappiness" = 10; # swap only when RAM is nearly exhausted
       "vm.vfs_cache_pressure" = 60; # prefer reclaiming FS caches over swapping applications
@@ -53,7 +53,7 @@
   # when disabled, the kernel instead writes raw core.<PID> dumps straight into $HOME.
   systemd.coredump = {
     enable = true;
-    settings.Coredump = { 
+    settings.Coredump = {
       ProcessSizeMax = "256M";
       ExternalSizeMax = "256M";
       MaxUse = "512M";
