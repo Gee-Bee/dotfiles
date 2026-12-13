@@ -24,7 +24,7 @@
       "firewire_ohci"
       "tpm" # deprecated TPM 1.2 — init slows boot
     ];
-    tmp.useTmpfs = true;
+    tmp.cleanOnBoot = true;
     loader = {
       timeout = 1;
       grub = {
