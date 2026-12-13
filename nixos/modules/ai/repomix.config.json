@@ -1,0 +1,14 @@
+{
+  "output": {
+    "filePath": "/tmp/repo.txt",
+    "style": "plain",
+    "fileSummary": false
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "**/*.lock"
+    ]
+  }
+}

@@ -2,8 +2,9 @@
 
 {
   imports = [
-    ./freebuff.nix
     ./litellm.nix
     ./opencode.nix
+    ./freebuff.nix
+    ./repomix.nix
   ];
 }
