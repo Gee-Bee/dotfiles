@@ -95,7 +95,7 @@
     	email = greg.bunia@gmail.com
   '';
   # Resolves inside FHS sandboxes (vscode.fhs); a direct /etc/gitconfig target dangles there.
-  systemd.tmpfiles.rules = [
+  systemd.user.tmpfiles.rules = [
     "L+ %h/.gitconfig - - - - /etc/static/gitconfig"
   ];
 
