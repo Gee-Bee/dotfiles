@@ -4,53 +4,52 @@ let
   gw = config.ai.gateway;
 
   opencodeConfig = pkgs.writeText "opencode.json" (builtins.toJSON {
-    "$schema" = "https://opencode.ai/config.json";
+    # Join schema URL parts with "+" to preserve the full path verbatim.
+    "$schema" = "https://" + "opencode.ai" + "/config.json";
     providers.litellm = {
       name = "LiteLLM gateway";
       package = "@opencode/ai/providers/openai-compatible";
       settings = {
         baseURL = gw.baseUrl;
-        # Read from disk by the OpenCode server, so no env var has to reach it.
+        # Read the master key from disk inside OpenCode so no secret needs to be exported in env.
         apiKey = "{file:${gw.masterKeyFile}}";
       };
-      # Artificially small window: compaction starts at input limit minus buffer
-      # (15% but at least 16k), i.e. around 84k, keeping per-request input low.
+      # Compact at 80k input (leaving 20k output) so tool bursts stay under gemini-flash's 250k TPM fallback cap.
       models = pkgs.lib.mapAttrs (_: _: {
-        limit = { context = 116000; input = 100000; output = 16000; };
+        limit = { context = 100000; input = 80000; output = 20000; };
       }) (gw.geminiModels // gw.nimModels);
     };
     model = "litellm/${gw.buildModel}";
     agents = {
-      plan.model = "litellm/${gw.planModel}";
-      build.model = "litellm/${gw.buildModel}";
-      title.model = "litellm/${gw.helperModel}";
-      compaction.model = "litellm/${gw.helperModel}";
-      summary.model = "litellm/${gw.helperModel}";
-      explore.model = "litellm/${gw.helperModel}";
+      # Cap plan at 8 steps to protect gemini-hydrogen's 20 RPD/project free-tier limit.
+      plan = { model = "litellm/${gw.planModel}"; steps = 8; };
+      # Allow up to 100 turns on free NIM so multi-file edits finish without forced resumes; abort manually if stuck.
+      build = { model = "litellm/${gw.buildModel}"; steps = 100; };
+      # Run routine helpers on fast NIM (~0.9-1.3s/turn) instead of spending Gemini's 20 RPD/project quota.
+      title.model = "litellm/${gw.helperFallbackModel}";
+      compaction.model = "litellm/${gw.helperFallbackModel}";
+      summary.model = "litellm/${gw.helperFallbackModel}";
+      # Allow 12 turns on fast NIM so read-only repo scans finish without stalling on runaway loops.
+      explore = { model = "litellm/${gw.helperFallbackModel}"; steps = 12; };
     };
     permissions = [
-      # V2 allows paths outside the project by default; ask instead.
+      # OpenCode V2 allows paths outside the workspace by default; prompt explicitly instead.
       { action = "external_directory"; resource = "*"; effect = "ask"; }
     ];
   });
 in
 {
-  # Overlay from llm-agents builds the packages against THIS system's pkgs
-  # (shared libs, our allowUnfree); the flake's own packages would instead
-  # drag in a second ~1 GiB nixpkgs-unstable closure.
+  # Build against this system's pkgs and allowUnfree instead of pulling a second ~1 GiB nixpkgs closure.
   nixpkgs.overlays = [ llm-agents.overlays.shared-nixpkgs ];
 
-  # System config has the highest precedence: no user or project file can override it.
+  # Keep config in /etc (highest precedence) so user or repo files cannot override gateway rules.
   environment.etc."opencode/opencode.json".source = opencodeConfig;
   systemd.user.tmpfiles.rules = [
     "r %h/.config/opencode/opencode.json"
   ];
 
   environment.systemPackages = [
-    # FHS wrapper also runs the generic binaries the app downloads at runtime
-    # pkgs.llm-agents.claude-desktop # chat works on free accounts; project features need Pro/Max on the account
-    # pkgs.llm-agents.claude-code # for repo work: terminal or a VS Code extension, not the desktop app
-    # Keep the plain `opencode` command whatever the V2 package names its binary.
+    # Expose a stable `opencode` command regardless of how the V2 package names its binary.
     (pkgs.writeShellScriptBin "opencode" ''exec ${pkgs.lib.getExe pkgs.llm-agents.opencode2} "$@"'')
     pkgs.llm-agents.opencode2-desktop
   ];
