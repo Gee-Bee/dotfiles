@@ -47,6 +47,8 @@
         };
     in
     {
-      nixosConfigurations = nixpkgs.lib.genAttrs [ "t530" "t530i" ] mkHost;
+      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.attrNames (
+        nixpkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts)
+      )) mkHost;
     };
 }
