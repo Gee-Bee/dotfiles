@@ -31,9 +31,9 @@ let
 
       mkdir -p "$ssh_dir"
       chmod 700 "$ssh_dir"
-      printf '%s' "$item" | jq -jr '.sshKey.privateKey' > "$priv"
+      printf '%s' "$item" | jq -er '.sshKey.privateKey' > "$priv"
       chmod 600 "$priv"
-      printf '%s' "$item" | jq -jr '.sshKey.publicKey' > "$pub"
+      printf '%s' "$item" | jq -er '.sshKey.publicKey' > "$pub"
       chmod 644 "$pub"
 
       secrets_repo="$(printf '%s' "$item" | jq -er '.notes | gsub("^\\s+|\\s+$"; "")')"

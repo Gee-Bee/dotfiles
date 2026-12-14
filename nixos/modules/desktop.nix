@@ -35,8 +35,11 @@
     };
   };
 
-  # Console (and thus tuigreet) follows the single xkb definition above
-  console.useXkbConfig = true;
+  # Console (and thus initrd LUKS prompt and tuigreet) follows the single xkb definition above
+  console = {
+    useXkbConfig = true;
+    earlySetup = true;
+  };
 
   # --- DESKTOP SERVICES ---
   security.polkit.enable = true;

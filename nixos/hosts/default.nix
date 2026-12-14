@@ -11,7 +11,7 @@
   };
 
   config = {
-    boot.loader.grub.device = "/dev/sda";
+    boot.loader.grub.device = lib.mkDefault "/dev/sda";
     nix.settings.accept-flake-config = true;
   };
 }
