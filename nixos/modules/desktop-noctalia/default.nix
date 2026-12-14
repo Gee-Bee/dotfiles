@@ -59,11 +59,16 @@
     '';
 
     "xdg/foot/foot.ini".text = ''
+      include=/home/${primaryUser}/.config/foot/themes/noctalia
+
       [main]
       shell=tmux new -A
       font=${builtins.head config.fonts.fontconfig.defaultFonts.monospace}:size=12
 
       [colors-dark]
+      alpha=0.7
+
+      [colors-light]
       alpha=0.7
     '';
 
