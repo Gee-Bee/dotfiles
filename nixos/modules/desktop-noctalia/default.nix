@@ -89,7 +89,7 @@
 
   # Symlink repo configs for live edits; remove user overrides for /etc-managed files
   systemd.user.tmpfiles.rules =
-    let dir = "${config.flakeDir}/modules/${builtins.baseNameOf ./.}"; in [
+    let dir = "${config.repos.dotfiles.flakeDir}/modules/${builtins.baseNameOf ./.}"; in [
       "r %h/.local/state/noctalia/settings.toml"
       "r %h/.config/foot/foot.ini"
       "r %h/.config/kanshi/config"

@@ -1,4 +1,4 @@
-{ pkgs, primaryUser, ... }:
+{ config, pkgs, ... }:
 
 {
   # --- VIRTUALIZATION & DOCKER ---
@@ -46,8 +46,8 @@
         end
       '';
       shellAliases = {
-        nix-up   = "sudo nixos-rebuild switch --flake ~/src/dotfiles/nixos";
-        nix-test = "sudo nixos-rebuild test --flake ~/src/dotfiles/nixos";
+        nix-up   = "sudo nixos-rebuild switch --flake ${config.repos.dotfiles.flakeDir}";
+        nix-test = "sudo nixos-rebuild test --flake ${config.repos.dotfiles.flakeDir}";
       };
     };
     tmux = {

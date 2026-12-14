@@ -17,8 +17,8 @@ let
   };
   nimBase = "https://integrate.api.nvidia.com/v1";
 
-  masterKeyFile = "${config.secretsDir}/litellm-master-key";
-  providerKeysFile = "${config.secretsDir}/litellm-keys.yaml";
+  masterKeyFile = "${config.repos.secrets.dir}/litellm-master-key";
+  providerKeysFile = "${config.repos.secrets.dir}/litellm-keys.yaml";
 
   port = 4000; # what clients connect to
   backendPort = 4001; # litellm itself, started on demand

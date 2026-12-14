@@ -1,18 +1,13 @@
-{ config, pkgs, lib, primaryUser, ... }:
+{ config, lib, primaryUser, ... }:
 
 {
-  options = {
-    flakeDir = lib.mkOption {
-      type = lib.types.str;
-      default = "/home/${primaryUser}/src/dotfiles/nixos";
-      description = "Path to the NixOS flake directory.";
+  options.repos = {
+    dotfiles = {
+      dir = lib.mkOption { type = lib.types.str; default = "/home/${primaryUser}/src/dotfiles"; };
+      url = lib.mkOption { type = lib.types.str; default = "git@github.com:Gee-Bee/dotfiles.git"; };
+      flakeDir = lib.mkOption { type = lib.types.str; readOnly = true; default = "${config.repos.dotfiles.dir}/nixos"; };
     };
-
-    secretsDir = lib.mkOption {
-      type = lib.types.str;
-      default = "/home/${primaryUser}/src/.dotfiles";
-      description = "Path to the private secrets directory.";
-    };
+    secrets.dir = lib.mkOption { type = lib.types.str; default = "/home/${primaryUser}/src/.dotfiles"; };
   };
 
   config = {

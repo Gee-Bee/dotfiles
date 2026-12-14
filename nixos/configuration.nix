@@ -9,6 +9,7 @@ in
   _module.args.primaryUser = primaryUser;
 
   imports = [
+    ./modules/bootstrap.nix
     ./modules/boot.nix
     ./modules/desktop.nix
     ./modules/desktop-noctalia

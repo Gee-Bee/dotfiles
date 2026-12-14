@@ -4,9 +4,9 @@ let
   upgradeScript = pkgs.writers.writeFishBin "upgrade-on-shutdown" ''
     # Trailing slash checks the /nix/store target mtime rather than the /run symlink created on every boot.
     test -n (${pkgs.findutils}/bin/find /run/current-system/ -maxdepth 0 -mtime -7); and exit 0
-    test -d "${config.flakeDir}"; or exit 1
+    test -d "${config.repos.dotfiles.flakeDir}"; or exit 1
 
-    cd "${config.flakeDir}"
+    cd "${config.repos.dotfiles.flakeDir}"
     # Run as primaryUser so nix's libgit2 ownership check passes and Git commits keep user permissions.
     ${pkgs.util-linux}/bin/runuser -u ${primaryUser} -- \
       ${pkgs.nix}/bin/nix flake update --commit-lock-file; or exit 1
