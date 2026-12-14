@@ -1,2 +1,1 @@
-# Overwritten during a fresh install, see nixos/README.md.
-{ }
+{ boot.initrd.luks.devices.cryptroot.allowDiscards = true; }

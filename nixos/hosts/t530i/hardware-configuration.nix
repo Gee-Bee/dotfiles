@@ -14,7 +14,14 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/e6d95e3d-3f7f-4372-9e5c-e4cf679b5ad0";
+    { device = "/dev/mapper/cryptroot";
+      fsType = "ext4";
+    };
+
+  boot.initrd.luks.devices."cryptroot".device = "/dev/disk/by-uuid/4c047abc-5fa0-4d10-bde4-d78ed940cc0f";
+
+  fileSystems."/boot" =
+    { device = "/dev/disk/by-uuid/d8aa24af-844a-412e-8b5b-5930c716a08c";
       fsType = "ext4";
     };
 
