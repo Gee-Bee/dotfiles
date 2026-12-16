@@ -46,10 +46,32 @@
   services.upower.enable = true;
 
   fonts = {
-    enableDefaultPackages = true;
-    packages = [ pkgs.nerd-fonts.lilex ];
-    fontconfig.defaultFonts.monospace = [ "Lilex Nerd Font Mono" ];
+    # Drop legacy DejaVu, FreeFont, and Unifont defaults (also strips default color emoji)
+    enableDefaultPackages = false;
+
+    packages = with pkgs; [
+      # Actively maintained Swiss-inspired UI sans-serif with tight spacing for dense tabs/panels
+      geist-font
+      # Native monospace companion to Geist (~20 MB vs 1.1 GB for Iosevka) with Powerline glyphs
+      nerd-fonts.geist-mono
+      # Unicode safety net for symbols/scripts missing in Geist (provides Noto Sans & Serif)
+      noto-fonts
+      # Must be added explicitly since enableDefaultPackages = false removes it
+      noto-fonts-color-emoji
+    ];
+
+    fontconfig = {
+      # Required for color emoji rendering in Chromium and Firefox
+      useEmbeddedBitmaps = true;
+      defaultFonts = {
+        sansSerif = [ "Geist" "Noto Sans" ];
+        serif = [ "Noto Serif" ];
+        monospace = [ "GeistMono Nerd Font Mono" "Noto Sans Mono" ];
+        emoji = [ "Noto Color Emoji" ];
+      };
+    };
   };
+
 
   environment.sessionVariables = {
     GLIBC_TUNABLES = "glibc.malloc.tcache_max=65536"; # faster allocations in GUI apps

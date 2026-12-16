@@ -16,7 +16,8 @@ border_width = 0
 
 [keybinds]
 # Disable default kitty bind from defaults.toml
-"Mod+Return" = "spawn true"
+# "Mod+Return" = "spawn true"
+"Mod+Return" = "scratchpad-toggle terminal"
 "Ctrl+apostrophe" = "scratchpad-toggle terminal"
 
 # Rebind default scratchpad keys from defaults.toml to 'general'
