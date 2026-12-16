@@ -14,23 +14,24 @@ let
         # Read the master key from disk inside OpenCode so no secret needs to be exported in env.
         apiKey = "{file:${gw.masterKeyFile}}";
       };
-      # Compact at 80k input (leaving 20k output) so tool bursts stay under gemini-flash's 250k TPM fallback cap.
+      # Compact earlier only on Gemini free-tier models to stay below the 250k input TPM cap;
+      # leave NIM models on OpenCode's default catalog limits.
       models = pkgs.lib.mapAttrs (_: _: {
         limit = { context = 100000; input = 80000; output = 20000; };
-      }) (gw.geminiModels // gw.nimModels);
+      }) gw.geminiModels;
     };
-    model = "litellm/${gw.buildModel}";
+    model = "litellm/${gw.aliases.build}";
+    # Keep OpenCode's default compaction behavior (active session model + 15k verbatim tail)
+    # so summaries match the working model without shrinking the usable context window.
     agents = {
       # Cap plan at 8 steps to protect gemini-hydrogen's 20 RPD/project free-tier limit.
-      plan = { model = "litellm/${gw.planModel}"; steps = 8; };
-      # Allow up to 100 turns on free NIM so multi-file edits finish without forced resumes; abort manually if stuck.
-      build = { model = "litellm/${gw.buildModel}"; steps = 100; };
-      # Run routine helpers on fast NIM (~0.9-1.3s/turn) instead of spending Gemini's 20 RPD/project quota.
-      title.model = "litellm/${gw.helperFallbackModel}";
-      compaction.model = "litellm/${gw.helperFallbackModel}";
-      summary.model = "litellm/${gw.helperFallbackModel}";
-      # Allow 12 turns on fast NIM so read-only repo scans finish without stalling on runaway loops.
-      explore = { model = "litellm/${gw.helperFallbackModel}"; steps = 12; };
+      plan = { model = "litellm/${gw.aliases.plan}"; steps = 8; };
+      # Raise build from default 12 to 24 steps so multi-file edits finish without runaway loops.
+      build = { model = "litellm/${gw.aliases.build}"; steps = 24; };
+      title.model = "litellm/${gw.aliases.helper}";
+      summary.model = "litellm/${gw.aliases.helper}";
+      # Bound explore at 6 steps with low reasoning effort to conserve Gemini free-tier quota.
+      explore = { model = "litellm/${gw.aliases.helper}"; steps = 6; reasoning_effort = "low"; };
     };
     permissions = [
       # OpenCode V2 allows paths outside the workspace by default; prompt explicitly instead.
@@ -42,7 +43,7 @@ in
   # Build against this system's pkgs and allowUnfree instead of pulling a second ~1 GiB nixpkgs closure.
   nixpkgs.overlays = [ llm-agents.overlays.shared-nixpkgs ];
 
-  # Keep config in /etc (highest precedence) so user or repo files cannot override gateway rules.
+  # Keep config in /etc (highest precedence) so user or project files cannot override gateway rules.
   environment.etc."opencode/opencode.json".source = opencodeConfig;
   systemd.user.tmpfiles.rules = [
     "r %h/.config/opencode/opencode.json"

@@ -6,6 +6,7 @@
     ./opencode.nix
     ./freebuff.nix
     ./repomix.nix
+    ./agents.nix
   ];
 
   environment.systemPackages = with pkgs; [
