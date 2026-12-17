@@ -63,6 +63,13 @@
         set -g status-right "#{?window_zoomed_flag, ZOOM ,}#{?pane_in_mode, COPY ,}" # ZOOM/COPY state badges
         set -g window-status-format " #I:#W " # inactive tab: number and name
         set -g window-status-current-format " #I:#W " # active tab, highlighted via theme colors
+
+        # Blank spacer row above the status bar
+        set -g status 2
+        set -gu status-format # restore defaults, so that reloading stays idempotent
+        set -gF status-format[1] "#{status-format[0]}" # -F copies the default bar by value
+        set -g status-format[0] "#[fill=terminal]" # terminal background, not status-style
+        set -g message-line 1 # keep prompts and messages on the bar row
       '';
     };
   };
