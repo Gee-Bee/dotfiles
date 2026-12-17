@@ -55,12 +55,14 @@
       baseIndex = 1;
       plugins = with pkgs.tmuxPlugins; [
         resurrect
-        power-theme
       ];
       extraConfig = ''
-        set -g default-shell ${pkgs.fish}/bin/fish
-        set -g @tmux_power_theme 'default'
-        run-shell ${pkgs.tmuxPlugins.power-theme}/share/tmux-plugins/power/tmux-power.tmux
+        set -g default-shell ${pkgs.fish}/bin/fish # fish for new panes and windows
+        # System bar owns clock/date, so the tmux bar keeps only session name and state badges
+        set -g status-left " #{?client_prefix,PREFIX ,}#S │ " # session name + PREFIX badge
+        set -g status-right "#{?window_zoomed_flag, ZOOM ,}#{?pane_in_mode, COPY ,}" # ZOOM/COPY state badges
+        set -g window-status-format " #I:#W " # inactive tab: number and name
+        set -g window-status-current-format " #I:#W " # active tab, highlighted via theme colors
       '';
     };
   };

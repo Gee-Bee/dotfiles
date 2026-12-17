@@ -100,5 +100,6 @@
       "R! %h/.config/noctalia/plugins"
       "L+ %h/.config/labwc/rc.xml - - - - ${dir}/labwc.xml" # reload with: labwc --reconfigure
       "r %h/.config/qt6ct/qt6ct.conf"
+      "f %h/.config/tmux/tmux.conf 0644 - - - -" # create once if missing so Noctalia's tmux post_hook can append source-file without rebuilds overwriting it
     ];
 }

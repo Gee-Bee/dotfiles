@@ -11,3 +11,8 @@ show_on_workspace_switch = false
 [theme.templates]
 enable_builtin_templates = true
 builtin_ids = ["labwc", "gtk3", "gtk4", "umbriel", "luciole", "qt", "foot"]
+enable_community_templates = true
+community_ids = [
+  # Opaque M3 status bar (figure-ground separation under foot alpha = 0.7) synced with day/night mode
+  "tmux",
+]
