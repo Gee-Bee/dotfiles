@@ -1,17 +1,6 @@
 { config, lib, pkgs, ... }:
 
 let
-  # Role aliases exposed to OpenCode; all fallback transitions stay inside LiteLLM.
-  aliases = {
-    plan = "gemini-plan"; # Deep reasoning; low call count fits 20 RPD per GCP project.
-    build = "gemini-build"; # Primary coding alias backed by verified free-tier Gemini Flash models.
-    buildBackup = "gemini-build-backup"; # Second free-tier Gemini Flash generation (separate 20 RPD/project pool).
-    helper = "gemini-helper"; # Separate PerProjectPerModel pool for explore, titles, and summaries.
-    nimBuild = "nim-build"; # Free NIM coding fallback once daily Gemini Flash quotas are exhausted.
-    nimBuildBackup = "nim-build-backup"; # Secondary verified 2-turn tool model inside NIM.
-    nimHelper = "nim-helper"; # Fast NIM backup (~0.9-1.3s/turn) for helper tasks.
-  };
-
   # How to refresh models (every few months; paste directly into fish):
   #   1. List live Gemini models:
   #      set -l k (nix run nixpkgs#yq-go -- -r '.gemini_keys[0]' ~/src/.dotfiles/litellm-keys.yaml)
@@ -21,24 +10,30 @@ let
   #      set -l k (nix run nixpkgs#yq-go -- -r '.nvidia_keys[0]' ~/src/.dotfiles/litellm-keys.yaml)
   #      set -l u (string join "" "https:" "//" "integrate." "api." "nvidia.com" "/v1/models")
   #      curl -sS -H "Authorization: Bearer $k" "$u" | jq -r '.data[].id' | sort
-  #   3. Edit upstream IDs in geminiModels/nimModels below, run `nix-up`, then verify all deployments via:
+  #   3. Edit upstream IDs in geminiIds/nimIds below, run `nix-up`, then verify all deployments via:
   #      set -l mk (cat ~/src/.dotfiles/litellm-master-key)
   #      set -l u (string join "" "http:" "//" "127.0.0.1" ":4000" "/health")
   #      curl -sS -H "Authorization: Bearer $mk" "$u" | jq '{healthy: ([.healthy_endpoints[].model] | unique), unhealthy: ([.unhealthy_endpoints[] | {model, error}] | unique)}'
   #   4. To add API keys only, edit ~/src/.dotfiles/litellm-keys.yaml and run `sudo systemctl stop litellm` (no rebuild).
-  geminiModels = {
-    ${aliases.plan} = "gemini/gemini-4-hydrogen";
-    ${aliases.build} = "gemini/gemini-3.6-flash";
-    ${aliases.buildBackup} = "gemini/gemini-3.5-flash";
-    ${aliases.helper} = "gemini/gemini-3.5-flash-lite";
-  };
+  geminiIds = [
+    "gemini-4-hydrogen"
+    "gemini-3.6-flash"
+    "gemini-3.5-flash"
+    "gemini-3.5-flash-lite"
+  ];
 
   # Verified live on NVIDIA NIM free tier (HTTP 200 + 2-turn tool_calls); exclude bolt-e4b (HTTP 400).
-  nimModels = {
-    ${aliases.nimBuild} = "openai/qwen/qwen4-35b-a3b";
-    ${aliases.nimBuildBackup} = "openai/nvidia/nemotron-3.5-super-vl-120b-a12b";
-    ${aliases.nimHelper} = "openai/nvidia/nemotron-3.5-lightning-30b-a3b";
-  };
+  nimIds = [
+    "qwen/qwen4-35b-a3b"
+    "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
+  ];
+
+  # Expose real model names 1:1 so each model group acts purely as a multi-key pool.
+  geminiModels = lib.genAttrs geminiIds (id: "gemini/${id}");
+  nimModels = lib.listToAttrs (
+    map (id: lib.nameValuePair (lib.last (lib.splitString "/" id)) "openai/${id}") nimIds
+  );
 
   # Join URL parts with "+" so subdomains and versioned paths stay intact.
   nimBase = "https://" + "integrate." + "api." + "nvidia.com" + "/v1";
@@ -86,7 +81,7 @@ in
     readOnly = true;
     description = "Gateway values shared with the OpenCode config.";
     default = {
-      inherit aliases geminiModels nimModels masterKeyFile baseUrl;
+      inherit geminiModels nimModels masterKeyFile baseUrl;
     };
   };
 
@@ -146,7 +141,7 @@ in
           + "http://" + "127.0.0.1" + ":${toString backendPort}" + "/health/liveliness";
       };
 
-      # Expand every provider key across every alias with provider-specific deployment overrides.
+      # Expand every provider key across every model with provider-specific deployment overrides.
       preStart = ''
         ${pkgs.yq-go}/bin/yq -o=json '.' "$CREDENTIALS_DIRECTORY/keys.yaml" \
           | ${pkgs.jq}/bin/jq \

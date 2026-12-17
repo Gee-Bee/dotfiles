@@ -1,6 +1,12 @@
 { config, pkgs, llm-agents, ... }:
 
 let
+  roles = {
+    plan = "gemini-4-hydrogen";
+    build = "gemini-3.5-flash-lite";
+    helper = "gemini-3.5-flash-lite";
+  };
+
   gw = config.ai.gateway;
 
   opencodeConfig = pkgs.writeText "opencode.json" (builtins.toJSON {
@@ -14,24 +20,25 @@ let
         # Read the master key from disk inside OpenCode so no secret needs to be exported in env.
         apiKey = "{file:${gw.masterKeyFile}}";
       };
-      # Compact earlier only on Gemini free-tier models to stay below the 250k input TPM cap;
-      # leave NIM models on OpenCode's default catalog limits.
-      models = pkgs.lib.mapAttrs (_: _: {
-        limit = { context = 100000; input = 80000; output = 20000; };
-      }) gw.geminiModels;
+      # Cap Gemini free-tier context below the 250k input TPM limit; NIM entries use default catalog limits.
+      models =
+        (pkgs.lib.mapAttrs (_: _: {
+          limit = { context = 100000; input = 80000; output = 20000; };
+        }) gw.geminiModels)
+        // (pkgs.lib.mapAttrs (_: _: { }) gw.nimModels);
     };
-    model = "litellm/${gw.aliases.build}";
+    model = "litellm/${roles.build}";
     # Keep OpenCode's default compaction behavior (active session model + 15k verbatim tail)
     # so summaries match the working model without shrinking the usable context window.
     agents = {
       # Cap plan at 8 steps to protect gemini-hydrogen's 20 RPD/project free-tier limit.
-      plan = { model = "litellm/${gw.aliases.plan}"; steps = 8; };
+      plan = { model = "litellm/${roles.plan}"; steps = 8; };
       # Raise build from default 12 to 24 steps so multi-file edits finish without runaway loops.
-      build = { model = "litellm/${gw.aliases.build}"; steps = 24; };
-      title.model = "litellm/${gw.aliases.helper}";
-      summary.model = "litellm/${gw.aliases.helper}";
+      build = { model = "litellm/${roles.build}"; steps = 24; };
+      title.model = "litellm/${roles.helper}";
+      summary.model = "litellm/${roles.helper}";
       # Bound explore at 6 steps with low reasoning effort to conserve Gemini free-tier quota.
-      explore = { model = "litellm/${gw.aliases.helper}"; steps = 6; reasoning_effort = "low"; };
+      explore = { model = "litellm/${roles.helper}"; steps = 6; reasoning_effort = "low"; };
     };
     permissions = [
       # OpenCode V2 allows paths outside the workspace by default; prompt explicitly instead.
