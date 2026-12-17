@@ -62,8 +62,19 @@
       foot --server &
     '';
 
+    # Built-in foot template rendered twice: foot switches palettes on a signal
+    "xdg/noctalia/foot-theme.ini".source = pkgs.runCommand "noctalia-foot-theme.ini" { } ''
+      {
+        printf '[main]\ninitial-color-theme={{ mode }}\n'
+        for m in dark light; do
+          sed "s/colors-dark/colors-$m/; s/\.default\./.$m./g" \
+            ${pkgs.noctalia}/share/noctalia/assets/templates/foot/foot
+        done
+      } > $out
+    '';
+
     "xdg/foot/foot.ini".text = ''
-      include=/home/${primaryUser}/.config/foot/themes/noctalia
+      include=/home/${primaryUser}/.config/foot/themes/noctalia-dual
 
       [main]
       shell=tmux new -A

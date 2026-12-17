@@ -13,12 +13,20 @@ show_on_workspace_switch = false
 # Verify valid template IDs with: `noctalia theme --list-templates`
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["labwc", "gtk3", "gtk4", "umbriel", "luciole", "qt", "foot"]
+builtin_ids = ["labwc", "gtk3", "gtk4", "umbriel", "luciole", "qt"]
 enable_community_templates = true
 community_ids = [
   # Opaque M3 status bar (figure-ground separation under foot alpha = 0.7) synced with day/night mode
   "tmux",
+  "vscode",
+  "pywalfox",
 ]
+
+# Renders both palettes; foot switches between them on a signal
+[theme.templates.user.foot]
+input_path = "/etc/xdg/noctalia/foot-theme.ini"
+output_path = "$XDG_CONFIG_HOME/foot/themes/noctalia-dual"
+post_hook = "case {{ mode }} in light) s=USR2;; *) s=USR1;; esac; pkill -$s -x foot || true"
 
 [nightlight]
 enabled = true # enable wlr-gamma-control warm shift following [location] sunrise/sunset
