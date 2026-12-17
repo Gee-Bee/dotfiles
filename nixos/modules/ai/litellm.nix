@@ -1,142 +1,97 @@
 { config, lib, pkgs, ... }:
 
 let
-  # How to refresh models (every few months; paste directly into fish):
-  #   1. List live Gemini models:
+  # Model lists, best first. Numbers: ai-bench 2026-12-17, 5 runs per model, median total latency,
+  # successful runs, valid tool calls. Quality is NOT measured by ai-bench.
+  #
+  # How to update the lists:
+  #   1. List what each provider serves now (commands at the bottom of this comment) and add candidates.
+  #   2. Run `nix-up`, then `sudo systemctl stop litellm` so models.yaml is regenerated.
+  #   3. Run `bash ~/src/dotfiles/nixos/modules/ai/scripts/ai-bench.sh | wl-copy`: it benchmarks every served model
+  #      (latency, timeouts, tool calling) and prints a table sorted by median latency.
+  #   4. Reorder the lists best-first, drop models with timeouts or failed tool calls, refresh the numbers below
+  #      and pick the default model in opencode.nix. Check code quality of the top candidates on a real task.
+  #
+  # Provider model lists (paste directly into fish):
+  #   Gemini:
   #      set -l k (nix run nixpkgs#yq-go -- -r '.gemini_keys[0]' ~/src/.dotfiles/litellm-keys.yaml)
   #      set -l u (string join "" "https:" "//" "generativelanguage." "googleapis.com" "/v1beta/models")
-  #      curl -sS -H "x-goog-api-key: $k" "$u" | jq -r '.models[] | select(.supportedGenerationMethods[]? == "generateContent") | .name | sub("^models/"; "")' | sort
-  #   2. List live NIM models:
+  #      curl -sS -H "x-goog-api-key: $k" "$u" | jq -r '.models[] | select(.supportedGenerationMethods[]? == "generateContent") | .name | sub("^models/"; "")' | sort | wl-copy
+  #   NIM:
   #      set -l k (nix run nixpkgs#yq-go -- -r '.nvidia_keys[0]' ~/src/.dotfiles/litellm-keys.yaml)
   #      set -l u (string join "" "https:" "//" "integrate." "api." "nvidia.com" "/v1/models")
-  #      curl -sS -H "Authorization: Bearer $k" "$u" | jq -r '.data[].id' | sort
-  #   3. Edit upstream IDs in geminiIds/nimIds below, run `nix-up`, then verify all deployments via:
-  #      set -l mk (cat ~/src/.dotfiles/litellm-master-key)
-  #      set -l u (string join "" "http:" "//" "127.0.0.1" ":4000" "/health")
-  #      curl -sS -H "Authorization: Bearer $mk" "$u" | jq '{healthy: ([.healthy_endpoints[].model] | unique), unhealthy: ([.unhealthy_endpoints[] | {model, error}] | unique)}'
-  #   4. To add API keys only, edit ~/src/.dotfiles/litellm-keys.yaml and run `sudo systemctl stop litellm` (no rebuild).
-  geminiIds = [
-    "gemini-4-hydrogen"
-    "gemini-3.6-flash"
-    "gemini-3.5-flash"
-    "gemini-3.5-flash-lite"
+  #      curl -sS -H "Authorization: Bearer $k" "$u" | jq -r '.data[].id' | sort | wl-copy
+  #
+  # Direct 1:1 model names so OpenCode displays the exact upstream model without hidden cross-family fallbacks.
+  geminiModels = [
+    "gemini-3.5-flash-lite" # 0.7 s, 5/5, tools 2/2: fastest and reliable
+    "gemini-4-hydrogen" # 2.4 s but 2/5 timeouts, tools 1/2; Google caps it at 5 RPM and 20 RPD per key
+    "gemini-3.6-flash" # 29 s per call, 5/5, tools 2/2: reliable but slow
+    "gemini-3.5-flash" # 30 s, 2/5 timeouts, tools 1/2: worse than 3.6 on every measure, candidate to drop
   ];
 
-  # Verified live on NVIDIA NIM free tier (HTTP 200 + 2-turn tool_calls); exclude bolt-e4b (HTTP 400).
-  nimIds = [
-    "qwen/qwen4-35b-a3b"
-    "nvidia/nemotron-3.5-super-vl-120b-a12b"
-    "nvidia/nemotron-3.5-lightning-30b-a3b"
+  # Verified live on NVIDIA NIM free tier (HTTP 200 + 2-turn tool_calls); bolt-e4b excluded (HTTP 400).
+  nimModels = [
+    "nvidia/nemotron-3.5-super-vl-120b-a12b" # 1.6 s, 5/5, tools 2/2; largest, first quality candidate
+    "nvidia/nemotron-3.5-lightning-30b-a3b" # 1.8 s, 5/5, tools 2/2
+    "qwen/qwen4-35b-a3b" # 1.2 s, 5/5, tools 2/2, but weak in manual use and ~60k reasoning tokens per benchmark task
   ];
 
-  # Expose real model names 1:1 so each model group acts purely as a multi-key pool.
-  geminiModels = lib.genAttrs geminiIds (id: "gemini/${id}");
-  nimModels = lib.listToAttrs (
-    map (id: lib.nameValuePair (lib.last (lib.splitString "/" id)) "openai/${id}") nimIds
-  );
-
-  # Join URL parts with "+" so subdomains and versioned paths stay intact.
   nimBase = "https://" + "integrate." + "api." + "nvidia.com" + "/v1";
   baseUrl = "http://" + "127.0.0.1" + ":${toString port}" + "/v1";
 
-  # Lowest-level per-deployment overrides injected into litellm_params (verified in litellm 1.108.0).
   geminiDeploymentParams = {
-    # Allow up to 180s for long reasoning turns without cutting off valid Gemini responses.
-    timeout = 180;
-    # Google omits Retry-After on daily 429s; 300s avoids re-probing exhausted GCP projects every few seconds.
+    # Override httpx's 600s default so a stalled GCP project fails over within 60s instead of hanging for 6m
+    # (ai-bench saw hangs up to 90s+). gemini-3.6-flash steps with long reasoning can exceed 60s and will time out.
+    timeout = 60;
+    # Google omits Retry-After on daily 429s; 300s stops LiteLLM from re-probing exhausted keys every 5s.
     cooldown_time = 300;
-  };
-  nimDeploymentParams = {
-    # Fail fast if a busy NIM endpoint stalls before sending the first SSE chunk.
-    stream_timeout = 25;
-    # Keep full request timeout high enough for multi-thousand-token reasoning streams once chunks flow.
-    timeout = 180;
-    # Re-admit transiently throttled NIM keys quickly after short busy spikes.
-    cooldown_time = 5;
-  };
-
-  # Separate retry budgets per provider family (dict[str, RetryPolicy] verified in litellm 1.108.0).
-  geminiRetryPolicy = {
-    # 7 retries sweep the remaining 7 of 8 GCP project keys on 429; cap slow timeout/503 retries at 1.
-    RateLimitErrorRetries = 7;
-    TimeoutErrorRetries = 1;
-    ServiceUnavailableErrorRetries = 1;
-  };
-  nimRetryPolicy = {
-    # Retry short NIM 429/503 busy spikes aggressively before failing over to the next NIM model.
-    RateLimitErrorRetries = 10;
-    TimeoutErrorRetries = 2;
-    ServiceUnavailableErrorRetries = 6;
   };
 
   masterKeyFile = "${config.repos.secrets.dir}/litellm-master-key";
   providerKeysFile = "${config.repos.secrets.dir}/litellm-keys.yaml";
 
-  port = 4000; # Client-facing socket proxy port.
-  backendPort = 4001; # On-demand LiteLLM backend port.
+  port = 4000;
+  backendPort = 4001;
 in
 {
   options.ai.gateway = lib.mkOption {
     type = lib.types.attrs;
     readOnly = true;
-    description = "Gateway values shared with the OpenCode config.";
-    default = {
-      inherit geminiModels nimModels masterKeyFile baseUrl;
-    };
+    default = { inherit geminiModels nimModels masterKeyFile baseUrl; };
   };
 
   config = {
-    # Reload added keys with `sudo systemctl stop litellm` (no rebuild); next call starts it.
-    # Each Gemini key must belong to a separate GCP project because quotas are project-scoped.
     services.litellm = {
       enable = true;
       host = "127.0.0.1";
       port = backendPort;
       settings = {
-        # Generated by preStart inside RuntimeDirectory (/run/litellm).
         include = [ "/run/litellm/models.yaml" ];
-        litellm_settings = {
-          # Strip backend-only fields when failing over across providers.
-          drop_params = true;
-        };
-        router_settings = {
-          # Track per-key latency in memory (reset on 30m idle exit) to steer traffic to healthy keys.
-          routing_strategy = "latency-based-routing";
-          # Small catch-all budget because 429, timeout, and 503 use model_group_retry_policy below.
-          num_retries = 2;
-          # Conservative default for any group omitted from model_group_retry_policy.
-          retry_policy = geminiRetryPolicy;
-          # Scope retry counts to 8 GCP project keys on Gemini and transient busy spikes on NIM.
-          model_group_retry_policy =
-            (lib.mapAttrs (_: _: geminiRetryPolicy) geminiModels)
-            // (lib.mapAttrs (_: _: nimRetryPolicy) nimModels);
-          # allowed_fails is intentionally unset: any non-default value disables the immediate
-          # cooldown on 429 for multi-key groups (litellm 1.108.0, router_utils/cooldown_handlers.py).
-        };
+        # Strip unsupported fields (e.g. reasoning_effort) when calling endpoints that reject them.
+        litellm_settings.drop_params = true;
       };
     };
 
-    # Start on first socket connection and exit after 30m idle to free RAM between sessions.
     systemd.services.litellm = {
       wantedBy = lib.mkForce [ ];
       unitConfig.StopWhenUnneeded = true;
-
       serviceConfig = {
-        # Read secrets as root because DynamicUser + ProtectHome denies direct access to $HOME.
+        # DynamicUser + ProtectHome blocks direct $HOME reads; pass secrets via systemd credentials.
         LoadCredential = [
           "master-key:${masterKeyFile}"
           "keys.yaml:${providerKeysFile}"
         ];
-        # 2min overrides systemd's 10s default so Python imports finish before proxy forwarding.
+        # Python startup exceeds systemd's 10s default before proxy forwarding begins.
         TimeoutStartSec = "2min";
-        # 30s lets uvicorn exit gracefully instead of hitting systemd's 10s SIGKILL default.
-        TimeoutStopSec = "30s";
         ExecStartPost =
           "${pkgs.curl}/bin/curl -s -o /dev/null --retry-connrefused --retry 120 --retry-delay 1 "
           + "http://" + "127.0.0.1" + ":${toString backendPort}" + "/health/liveliness";
       };
-
-      # Expand every provider key across every model with provider-specific deployment overrides.
+      # Expand per-provider API keys from LoadCredential into /run/litellm/models.yaml at runtime so
+      # secrets never enter the world-readable /nix/store, DynamicUser can read them, and adding keys
+      # to litellm-keys.yaml only requires `sudo systemctl stop litellm` (which also recalculates
+      # RateLimitErrorRetries to `gemini_keys - 1` without a NixOS rebuild).
       preStart = ''
         ${pkgs.yq-go}/bin/yq -o=json '.' "$CREDENTIALS_DIRECTORY/keys.yaml" \
           | ${pkgs.jq}/bin/jq \
@@ -144,17 +99,34 @@ in
               --argjson gemini '${builtins.toJSON geminiModels}' \
               --argjson nim '${builtins.toJSON nimModels}' \
               --argjson geminiParams '${builtins.toJSON geminiDeploymentParams}' \
-              --argjson nimParams '${builtins.toJSON nimDeploymentParams}' \
-              --arg nimBase '${nimBase}' '{
-            # Empty list marks connections as direct (no reverse proxy), silencing login_throttle warnings.
-            general_settings: { master_key: ($master | rtrimstr("\n")), trusted_proxy_ranges: [] },
-            model_list: (
-              [ .gemini_keys[] as $k | $gemini | to_entries[]
-                | { model_name: .key, litellm_params: ($geminiParams + { model: .value, api_key: $k }) } ]
-              + [ (.nvidia_keys // [])[] as $k | $nim | to_entries[]
-                | { model_name: .key, litellm_params: ($nimParams + { model: .value, api_key: $k, api_base: $nimBase }) } ]
-            )
-          }' > "$RUNTIME_DIRECTORY/models.yaml"
+              --arg nimBase '${nimBase}' '
+            ([((.gemini_keys | length) - 1), 0] | max) as $retries |
+            {
+              general_settings: { master_key: ($master | rtrimstr("\n")) },
+              # Default routing_strategy (simple-shuffle) and unset allowed_fails ensure even distribution
+              # across all GCP projects and immediate cooldown on the first 429 (verified in litellm 1.108.0).
+              router_settings: {
+                model_group_retry_policy: (
+                  $gemini | map({
+                    key: .,
+                    value: {
+                      # Sweep all remaining GCP project keys when one hits its 20 RPD free-tier quota.
+                      RateLimitErrorRetries: $retries,
+                      # Cap slow 60s timeout retries at 1 so a model-wide hang fails in <=120s instead of 480s.
+                      TimeoutErrorRetries: 1,
+                      # Cap transient 503 retries at 1 because LiteLLM retries immediately (sleep=0) on healthy keys.
+                      ServiceUnavailableErrorRetries: 1
+                    }
+                  }) | from_entries
+                )
+              },
+              model_list: (
+                [ .gemini_keys[] as $k | $gemini[] as $m
+                  | { model_name: $m, litellm_params: ($geminiParams + { model: ("gemini/" + $m), api_key: $k }) } ]
+                + [ (.nvidia_keys // [])[] as $k | $nim[] as $m
+                  | { model_name: $m, litellm_params: { model: ("openai/" + $m), api_key: $k, api_base: $nimBase } } ]
+              )
+            }' > "$RUNTIME_DIRECTORY/models.yaml"
       '';
     };
 
@@ -164,7 +136,7 @@ in
     };
 
     systemd.services.litellm-proxy = {
-      # Use bindsTo (not requires) so a backend crash also stops the proxy for clean socket restart.
+      # Stop the proxy if the backend crashes so the next request triggers a clean socket activation.
       bindsTo = [ "litellm.service" ];
       after = [ "litellm.service" ];
       serviceConfig.ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=30min 127.0.0.1:${toString backendPort}";

@@ -1,63 +1,44 @@
 { config, pkgs, llm-agents, ... }:
 
 let
-  roles = {
-    plan = "gemini-4-hydrogen";
-    build = "gemini-3.5-flash-lite";
-    helper = "gemini-3.5-flash-lite";
-  };
-
   gw = config.ai.gateway;
 
   opencodeConfig = pkgs.writeText "opencode.json" (builtins.toJSON {
-    # Join schema URL parts with "+" to preserve the full path verbatim.
-    "$schema" = "https://" + "opencode.ai" + "/config.json";
     providers.litellm = {
-      name = "LiteLLM gateway";
       package = "@opencode/ai/providers/openai-compatible";
       settings = {
         baseURL = gw.baseUrl;
-        # Read the master key from disk inside OpenCode so no secret needs to be exported in env.
+        # Load master key directly from disk so no secret is exposed in process environment variables.
         apiKey = "{file:${gw.masterKeyFile}}";
       };
-      # Cap Gemini free-tier context below the 250k input TPM limit; NIM entries use default catalog limits.
-      models =
-        (pkgs.lib.mapAttrs (_: _: {
-          limit = { context = 100000; input = 80000; output = 20000; };
-        }) gw.geminiModels)
-        // (pkgs.lib.mapAttrs (_: _: { }) gw.nimModels);
+      # Expose all gateway models directly in the OpenCode model selector.
+      models = pkgs.lib.genAttrs (gw.geminiModels ++ gw.nimModels) (_: { });
     };
-    model = "litellm/${roles.build}";
-    # Keep OpenCode's default compaction behavior (active session model + 15k verbatim tail)
-    # so summaries match the working model without shrinking the usable context window.
+    # Default for all agents: the top of the ai-bench ranking in litellm.nix (0.7 s, 5/5 runs, tool calls 2/2).
+    # gemini-3.5-flash was the slowest and least reliable Gemini model in that run.
+    model = "litellm/gemini-3.5-flash-lite";
     agents = {
-      # Cap plan at 8 steps to protect gemini-hydrogen's 20 RPD/project free-tier limit.
-      plan = { model = "litellm/${roles.plan}"; steps = 8; };
-      # Raise build from default 12 to 24 steps so multi-file edits finish without runaway loops.
-      build = { model = "litellm/${roles.build}"; steps = 24; };
-      title.model = "litellm/${roles.helper}";
-      summary.model = "litellm/${roles.helper}";
-      # Bound explore at 6 steps with low reasoning effort to conserve Gemini free-tier quota.
-      explore = { model = "litellm/${roles.helper}"; steps = 6; reasoning_effort = "low"; };
+      # Planning has few steps. Hydrogen is fast when it answers but timed out in 2 of 5 bench runs;
+      # if plan stalls, switch it to gemini-3.6-flash (29 s per call, reliable) in the UI.
+      plan.model = "litellm/gemini-4-hydrogen";
+      # Keep high-frequency file searches on the fastest model even if the default above changes.
+      explore.model = "litellm/gemini-3.5-flash-lite";
     };
     permissions = [
-      # OpenCode V2 allows paths outside the workspace by default; prompt explicitly instead.
+      # Require explicit confirmation before accessing paths outside the active workspace.
       { action = "external_directory"; resource = "*"; effect = "ask"; }
     ];
   });
 in
 {
-  # Build against this system's pkgs and allowUnfree instead of pulling a second ~1 GiB nixpkgs closure.
+  # Reuse system pkgs and allowUnfree instead of evaluating a duplicate nixpkgs closure.
   nixpkgs.overlays = [ llm-agents.overlays.shared-nixpkgs ];
 
-  # Keep config in /etc (highest precedence) so user or project files cannot override gateway rules.
+  # Place config in /etc so project-level files cannot silently override gateway or permission rules.
   environment.etc."opencode/opencode.json".source = opencodeConfig;
-  systemd.user.tmpfiles.rules = [
-    "r %h/.config/opencode/opencode.json"
-  ];
 
   environment.systemPackages = [
-    # Expose a stable `opencode` command regardless of how the V2 package names its binary.
+    # Provide a stable `opencode` binary name regardless of upstream package naming changes.
     (pkgs.writeShellScriptBin "opencode" ''exec ${pkgs.lib.getExe pkgs.llm-agents.opencode2} "$@"'')
     pkgs.llm-agents.opencode2-desktop
   ];
