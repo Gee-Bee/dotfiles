@@ -110,13 +110,8 @@ in
           model_group_retry_policy =
             (lib.mapAttrs (_: _: geminiRetryPolicy) geminiModels)
             // (lib.mapAttrs (_: _: nimRetryPolicy) nimModels);
-          # Cool down a key after its first failure so retries rotate across all 8 GCP keys.
-          allowed_fails = 1;
-          # Isolate aliases.plan to preserve Gemini thought signatures; cascade build across free pools.
-          fallbacks = [
-            { ${aliases.build} = [ aliases.buildBackup aliases.nimBuild aliases.nimBuildBackup ]; }
-            { ${aliases.helper} = [ aliases.nimHelper ]; }
-          ];
+          # allowed_fails is intentionally unset: any non-default value disables the immediate
+          # cooldown on 429 for multi-key groups (litellm 1.108.0, router_utils/cooldown_handlers.py).
         };
       };
     };
