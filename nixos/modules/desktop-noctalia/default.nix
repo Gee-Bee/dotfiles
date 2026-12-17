@@ -6,6 +6,9 @@
   programs.umbriel.enable = true;
   programs.labwc.enable = true; # fallback Wayland session selectable in greeter
 
+  hardware.i2c.enable = true; # loads i2c-dev and grants i2c group access to /dev/i2c-* for DDC/CI
+  users.users.${primaryUser}.extraGroups = [ "i2c" ]; # rootless Noctalia can communicate with external monitors via ddcutil
+
   services = {
     gvfs.enable = true; # trash and virtual mounts in Luciole
     udisks2.enable = true; # removable media backend (CD/DVD, USB)
@@ -29,6 +32,7 @@
 
   environment.systemPackages = with pkgs; [
     noctalia
+    ddcutil # Noctalia's backend for external monitor brightness via DDC/CI
     foot
     kanshi
     adw-gtk3 # matches Noctalia GTK color templates

@@ -1,6 +1,9 @@
 [shell]
 polkit_agent = true
 
+[location]
+address = "Poznań, Poland" # geocode city so sunrise/sunset adjust seasonally without IP geolocation
+
 [bar.default]
 auto_hide = true
 reserve_space = false
@@ -16,3 +19,17 @@ community_ids = [
   # Opaque M3 status bar (figure-ground separation under foot alpha = 0.7) synced with day/night mode
   "tmux",
 ]
+
+[nightlight]
+enabled = true # enable wlr-gamma-control warm shift following [location] sunrise/sunset
+
+[brightness]
+enable_ddcutil = true # enable background DDC/CI discovery for external monitors
+enable_scheduled_brightness = true # ramp brightness 30 min before sunrise/sunset without locking manual sliders
+scheduled_day_brightness = 0.80 # override default 1.0 to avoid glare on modern external panels
+scheduled_night_brightness = 0.3 # override default 0.5 for a dark room
+
+[brightness.monitor.LVDS-1]
+# Older ThinkPanel needs full brightness in daylight; dimmer at night
+scheduled_day_brightness = 1.0
+scheduled_night_brightness = 0.5
