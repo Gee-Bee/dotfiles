@@ -102,6 +102,14 @@
 
   };
 
+  # Writable Chrome policy file for the Noctalia chromium-based template; "f" keeps its content
+  systemd.tmpfiles.settings."10-noctalia-chrome"."/etc/opt/chrome/policies/managed/noctalia-color.json".f = {
+    user = primaryUser;
+    group = "users";
+    mode = "0644";
+    argument = "{}";
+  };
+
   # Symlink repo configs for live edits; remove user overrides for /etc-managed files
   systemd.user.tmpfiles.rules =
     let dir = "${config.repos.dotfiles.flakeDir}/modules/${builtins.baseNameOf ./.}"; in [

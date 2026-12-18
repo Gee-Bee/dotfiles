@@ -20,6 +20,7 @@ community_ids = [
   "tmux",
   "vscode",
   "pywalfox",
+  "chromium-based",
 ]
 
 # Renders both palettes; foot switches between them on a signal
