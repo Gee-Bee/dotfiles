@@ -34,7 +34,6 @@
     noctalia
     ddcutil # Noctalia's backend for external monitor brightness via DDC/CI
     foot
-    kanshi
     adw-gtk3 # matches Noctalia GTK color templates
     kdePackages.qt6ct # applies Noctalia color templates to Qt6 apps
     kdePackages.breeze # rounded Qt6 widget style
@@ -57,7 +56,6 @@
 
     # Startup services for fallback Labwc session (Umbriel uses its own autostart)
     "xdg/labwc/autostart".text = ''
-      kanshi -c /etc/kanshi/config &
       noctalia &
       foot --server &
     '';
@@ -115,12 +113,12 @@
     let dir = "${config.repos.dotfiles.flakeDir}/modules/${builtins.baseNameOf ./.}"; in [
       "r %h/.local/state/noctalia/settings.toml"
       "r %h/.config/foot/foot.ini"
-      "r %h/.config/kanshi/config"
       "L+ %h/.config/noctalia/config.toml - - - - ${dir}/noctalia.toml" # auto-reloads on save
       "R! %h/.config/umbriel" # replace directory with symlink so [include] resolves in repo
       "L+ %h/.config/umbriel - - - - ${dir}/umbriel" # auto-reloads on save
       "R! %h/.local/share/noctalia/plugins"
       "R! %h/.config/noctalia/plugins"
+      "R! %h/.local/state/noctalia/plugins"
       "L+ %h/.config/labwc/rc.xml - - - - ${dir}/labwc.xml" # reload with: labwc --reconfigure
       "r %h/.config/qt6ct/qt6ct.conf"
       "f %h/.config/tmux/tmux.conf 0644 - - - -" # create once if missing so Noctalia's tmux post_hook can append source-file without rebuilds overwriting it

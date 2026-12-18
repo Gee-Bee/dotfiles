@@ -1,0 +1,23 @@
+# Umbriel output layout, included from config.toml; live-editable (auto-reloads on save).
+# Only sections for connected outputs apply, so one file serves t530i and t530 docked/undocked.
+#
+# Positions omitted: with equal scales, left-to-right auto-placement bottom-aligns the panels.
+# Restore them if scales diverge — the shorter panel drops by the logical-height gap
+# (1080/scale_a - 1080/scale_b); x values are cumulative panel widths.
+#
+# TODO(t530): key external panels by monitor identity (from `umbriel outputs`),
+# not DP-2/DP-3 connectors. Untested — no t530 access yet.
+
+[output."LVDS-1"]
+mode = "1920x1080@60.021"
+scale = 1.0
+min_workspaces = 2
+# position = [0, 0]
+
+[output."DP-2"]
+mode = "1920x1080@74.973"
+scale = 1.0
+
+[output."DP-3"]
+mode = "1920x1080@74.973"
+scale = 1.0

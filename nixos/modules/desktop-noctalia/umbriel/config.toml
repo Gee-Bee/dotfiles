@@ -4,6 +4,7 @@ files = [
   "/etc/xdg/umbriel/nix.toml",
   "dropdown_terminal.toml",
   "thinkpad_keybinds.toml",
+  "outputs.toml",
 ]
 
 [include.optional]
@@ -16,7 +17,6 @@ files = [
 # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel/#autostart-noctalia
 # Runs once on session start; lxqt-policykit-agent handles GUI sudo prompts (Windows UAC / KDE Polkit).
 autostart = [
-  "kanshi -c /etc/kanshi/config",
   "noctalia",
   "foot --server",
 ]
