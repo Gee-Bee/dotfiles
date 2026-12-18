@@ -53,14 +53,17 @@
     tmux = {
       enable = true;
       baseIndex = 1;
+      escapeTime = 10; # module default of 500 ms delays Esc in neovim
+      terminal = "tmux-256color"; # module default "screen" lacks italics
+      historyLimit = 20000; # module default of 2000 lines is short for build logs
       plugins = with pkgs.tmuxPlugins; [
         resurrect
       ];
       extraConfig = ''
         set -g default-shell ${pkgs.fish}/bin/fish # fish for new panes and windows
-        # System bar owns clock/date, so the tmux bar keeps only session name and state badges
-        set -g status-left " #{?client_prefix,PREFIX ,}#S │ " # session name + PREFIX badge
-        set -g status-right "#{?window_zoomed_flag, ZOOM ,}#{?pane_in_mode, COPY ,}" # ZOOM/COPY state badges
+        # System bar owns clock/date, so the tmux bar keeps only state badges
+        set -g status-left ""
+        set -g status-right "#{?client_prefix, PREFIX ,}#{?window_zoomed_flag, ZOOM ,}#{?pane_in_mode, COPY ,}"
         set -g window-status-format " #I:#W " # inactive tab: number and name
         set -g window-status-current-format " #I:#W " # active tab, highlighted via theme colors
 
@@ -70,6 +73,8 @@
         set -gF status-format[1] "#{status-format[0]}" # -F copies the default bar by value
         set -g status-format[0] "#[fill=terminal]" # terminal background, not status-style
         set -g message-line 1 # keep prompts and messages on the bar row
+        set -g renumber-windows on # no gaps after closing a window (base-index is 1)
+        set -g focus-events on # forward focus events to neovim
       '';
     };
   };
