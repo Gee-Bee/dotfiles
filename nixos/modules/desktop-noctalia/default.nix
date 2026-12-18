@@ -77,6 +77,7 @@
       [main]
       shell=tmux new -A
       font=${builtins.head config.fonts.fontconfig.defaultFonts.monospace}:size=12
+      pad=8x8x8x2 # dropdown terminal: breathing room between text and screen edges
 
       [colors-dark]
       alpha=0.7
