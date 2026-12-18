@@ -5,6 +5,7 @@
     # broken in nixpkgs for years — nouveau with default videoDrivers is the only workable option.
     ./hardware-configuration.nix
     ./luks.nix
+    ./greetd.nix
   ];
 
   # Stateful-data defaults from the initial install release; bump only after reading the release notes.

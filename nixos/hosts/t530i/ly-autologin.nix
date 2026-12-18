@@ -17,7 +17,6 @@
     message = "ly-autologin needs a LUKS root: without it autologin has no disk-encryption factor.";
   }];
 
-  services.greetd.enable = lib.mkForce false;
 
   services.displayManager = {
     ly = {

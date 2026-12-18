@@ -24,18 +24,8 @@
     options = "ctrl:swapcaps";
   };
 
-  # --- LOGIN ---
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      # command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd labwc";
-      # Default to Umbriel; Labwc remains selectable in greeter as fallback
-      command = "${pkgs.noctalia-greeter}/bin/noctalia-greeter-session  -- --session umbriel";
-      user = "greeter";
-    };
-  };
 
-  # Console (and thus initrd LUKS prompt and tuigreet) follows the single xkb definition above
+  # Console (and thus initrd LUKS prompt) follows the single xkb definition above
   console = {
     useXkbConfig = true;
     earlySetup = true;
