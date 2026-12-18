@@ -1,8 +1,12 @@
 {
   nixConfig = {
-    extra-substituters = [ "https://noctalia.cachix.org" ];
+    extra-substituters = [
+      "https://noctalia.cachix.org"
+      "https://cache.numtide.com"
+    ];
     extra-trusted-public-keys = [
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
   };
 
@@ -10,10 +14,9 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Provides opencode; packages expose a single hard-coded version per
     # commit, bumped by `nix flake lock --update-input llm-agents`.
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # nixpkgs.follows is omitted on purpose: without it llm-agents builds against
+    # its own nixpkgs-unstable and its packages download from cache.numtide.com.
+    llm-agents.url = "github:numtide/llm-agents.nix";
     # Native Wayland file manager by the Noctalia team (tracks cachix branch for prebuilt binaries).
     luciole.url = "github:noctalia-dev/luciole/cachix";
     umbriel.url = "github:noctalia-dev/umbriel";

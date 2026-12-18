@@ -2,8 +2,7 @@
 { config, lib, pkgs, ... }:
 
 let
-  # Model lists, best first. Numbers: ai-bench 2026-12-17, 5 runs per model, median total latency,
-  # successful runs, valid tool calls. Quality is NOT measured by ai-bench.
+  # Model lists, best first. Numbers: ai-bench 2026-12-19, 5 runs per model, median total latency,  # successful runs, valid tool calls. Quality is NOT measured by ai-bench.
   #
   # How to update the lists:
   #   1. List what each provider serves now (commands at the bottom of this comment) and add candidates.
@@ -25,11 +24,27 @@ let
   #
   # Direct 1:1 model names so OpenCode displays the exact upstream model without hidden cross-family fallbacks.
   geminiModels = [
-    "gemini-3.5-flash-lite" # 0.7 s, 5/5, tools 2/2: fastest and reliable, but weak answers in manual use; explore/helpers only
-    "gemini-4-hydrogen" # 2.4 s but 2/5 timeouts, tools 1/2; Google caps it at 5 RPM, 20 RPD and 250k input tokens/min per key; hit the input-token cap and could not finish the docs research task
-    "gemini-3.6-flash" # 29 s per call, 5/5, tools 2/2: reliable but slow
-    "gemini-3.5-flash" # 30 s, 2/5 timeouts, tools 1/2: worse than 3.6 on every measure, candidate to drop
+    "gemini-3-flash-preview" # 0.8 s, 5/5, tools 2/2
+    "gemini-3.5-flash-lite" # 0.7 s, 5/5, tools 2/2; weak answers, explore/helpers only
+    "gemini-3.1-flash-lite" # 2.0 s, 5/5, tools 2/2
+    "gemma-4-26b-a4b-it" # 1.7 s, 4/5, tools 1/2; no thinking support
+    "gemini-3.6-flash" # 29.7 s, 2/5 (timeoutx3), tools 2/2
+    "gemini-3.8-flash" # 0/5 at default thinking; tool call passed once with low
+    "gemma-4-31b-it" # 27.8 s, 2/5 (timeoutx3), tools 0/2; no thinking support
+    "gemini-4-helium" # 31.1 s, 5/5, tools 0/2
+    "gemini-4-hydrogen" # no successful run yet; capped at 5 RPM, 20 RPD and 250k input tokens/min per key
+    "gemini-3.7-flash" # no successful run yet
   ];
+
+  # Per-model overrides merged over geminiDeploymentParams.
+  geminiModelParams = {
+    # Default thinking budget exceeds the 60 s timeout.
+    "gemini-3.6-flash".reasoning_effort = "low";
+    "gemini-3.8-flash".reasoning_effort = "low";
+    # Gemma 4 rejects thinkingBudget (HTTP 400), which LiteLLM derives from reasoning_effort.
+    "gemma-4-26b-a4b-it".additional_drop_params = [ "reasoning_effort" ];
+    "gemma-4-31b-it".additional_drop_params = [ "reasoning_effort" ];
+  };
 
   # Verified live on NVIDIA NIM free tier (HTTP 200 + 2-turn tool_calls); bolt-e4b excluded (HTTP 400).
   nimModels = [
@@ -69,7 +84,7 @@ in
       port = backendPort;
       settings = {
         include = [ "/run/litellm/models.yaml" ];
-        # Strip unsupported fields (e.g. reasoning_effort) when calling endpoints that reject them.
+        # Drop params LiteLLM knows the provider rejects.
         litellm_settings.drop_params = true;
       };
     };
@@ -100,8 +115,9 @@ in
               --argjson gemini '${builtins.toJSON geminiModels}' \
               --argjson nim '${builtins.toJSON nimModels}' \
               --argjson geminiParams '${builtins.toJSON geminiDeploymentParams}' \
+              --argjson modelParams '${builtins.toJSON geminiModelParams}' \
               --arg nimBase '${nimBase}' '
-            ([((.gemini_keys | length) - 1), 0] | max) as $retries |
+            (.gemini_keys | length - 1) as $otherKeys |
             {
               general_settings: { master_key: ($master | rtrimstr("\n")) },
               # Default routing_strategy (simple-shuffle) and unset allowed_fails ensure even distribution
@@ -112,7 +128,7 @@ in
                     key: .,
                     value: {
                       # Sweep all remaining GCP project keys when one hits its 20 RPD free-tier quota.
-                      RateLimitErrorRetries: $retries,
+                      RateLimitErrorRetries: $otherKeys,
                       # Cap slow 60s timeout retries at 1 so a model-wide hang fails in <=120s instead of 480s.
                       TimeoutErrorRetries: 1,
                       # Cap transient 503 retries at 1 because LiteLLM retries immediately (sleep=0) on healthy keys.
@@ -123,7 +139,7 @@ in
               },
               model_list: (
                 [ .gemini_keys[] as $k | $gemini[] as $m
-                  | { model_name: $m, litellm_params: ($geminiParams + { model: ("gemini/" + $m), api_key: $k }) } ]
+                  | { model_name: $m, litellm_params: ($geminiParams + ($modelParams[$m] // {}) + { model: ("gemini/" + $m), api_key: $k }) } ]
                 + [ (.nvidia_keys // [])[] as $k | $nim[] as $m
                   | { model_name: $m, litellm_params: { model: ("openai/" + $m), api_key: $k, api_base: $nimBase } } ]
               )

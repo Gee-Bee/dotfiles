@@ -4,6 +4,10 @@
 let
   gw = config.ai.gateway;
 
+  # From llm-agents' packages output (not the overlay) so opencode2 hits
+  # cache.numtide.com instead of recompiling against our nixos-26.11 nixpkgs.
+  llmAgentsPackages = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
   opencodeConfig = pkgs.writeText "opencode.json" (builtins.toJSON {
     providers.litellm = {
       package = "@opencode/ai/providers/openai-compatible";
@@ -25,9 +29,8 @@ let
     # exist in the docs; switch the default to qwen4 if quality matters more than speed.
     model = "litellm/nvidia/nemotron-3.5-super-vl-120b-a12b";
     agents = {
-      # Planning has few steps. Hydrogen is fast when it answers but timed out in 2 of 5 bench runs;
-      # if plan stalls, switch it to gemini-3.6-flash (29 s per call, reliable) in the UI.
-      plan.model = "litellm/gemini-4-hydrogen";
+      # Planning has few steps; 5/5, tools 2/2, stronger than flash-lite.
+      plan.model = "litellm/gemini-3-flash-preview";
       # Keep high-frequency file searches on the fastest model even if the default above changes.
       explore.model = "litellm/gemini-3.5-flash-lite";
 
@@ -39,15 +42,12 @@ let
   });
 in
 {
-  # Reuse system pkgs and allowUnfree instead of evaluating a duplicate nixpkgs closure.
-  nixpkgs.overlays = [ llm-agents.overlays.shared-nixpkgs ];
-
   # Place config in /etc so project-level files cannot silently override gateway or permission rules.
   environment.etc."opencode/opencode.json".source = opencodeConfig;
 
   environment.systemPackages = [
     # Provide a stable `opencode` binary name regardless of upstream package naming changes.
-    (pkgs.writeShellScriptBin "opencode" ''exec ${pkgs.lib.getExe pkgs.llm-agents.opencode2} "$@"'')
-    pkgs.llm-agents.opencode2-desktop
+    (pkgs.writeShellScriptBin "opencode" ''exec ${pkgs.lib.getExe llmAgentsPackages.opencode2} "$@"'')
+    llmAgentsPackages.opencode2-desktop
   ];
 }
