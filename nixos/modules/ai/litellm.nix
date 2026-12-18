@@ -1,3 +1,4 @@
+# nixos/modules/ai/litellm.nix
 { config, lib, pkgs, ... }:
 
 let
@@ -24,17 +25,17 @@ let
   #
   # Direct 1:1 model names so OpenCode displays the exact upstream model without hidden cross-family fallbacks.
   geminiModels = [
-    "gemini-3.5-flash-lite" # 0.7 s, 5/5, tools 2/2: fastest and reliable
-    "gemini-4-hydrogen" # 2.4 s but 2/5 timeouts, tools 1/2; Google caps it at 5 RPM and 20 RPD per key
+    "gemini-3.5-flash-lite" # 0.7 s, 5/5, tools 2/2: fastest and reliable, but weak answers in manual use; explore/helpers only
+    "gemini-4-hydrogen" # 2.4 s but 2/5 timeouts, tools 1/2; Google caps it at 5 RPM, 20 RPD and 250k input tokens/min per key; hit the input-token cap and could not finish the docs research task
     "gemini-3.6-flash" # 29 s per call, 5/5, tools 2/2: reliable but slow
     "gemini-3.5-flash" # 30 s, 2/5 timeouts, tools 1/2: worse than 3.6 on every measure, candidate to drop
   ];
 
   # Verified live on NVIDIA NIM free tier (HTTP 200 + 2-turn tool_calls); bolt-e4b excluded (HTTP 400).
   nimModels = [
-    "nvidia/nemotron-3.5-super-vl-120b-a12b" # 1.6 s, 5/5, tools 2/2; largest, first quality candidate
+    "nvidia/nemotron-3.5-super-vl-120b-a12b" # 1.6 s, 5/5, tools 2/2; 3.1 min per quality-benchmark task (qwen: 10.2 min); missed the compaction answer on the docs research task
     "nvidia/nemotron-3.5-lightning-30b-a3b" # 1.8 s, 5/5, tools 2/2
-    "qwen/qwen4-35b-a3b" # 1.2 s, 5/5, tools 2/2, but weak in manual use and ~60k reasoning tokens per benchmark task
+    "qwen/qwen4-35b-a3b" # 1.2 s, 5/5, tools 2/2; best answers on the docs research task (4/4), rated weak in earlier manual use, ~60k reasoning tokens per benchmark task
   ];
 
   nimBase = "https://" + "integrate." + "api." + "nvidia.com" + "/v1";
