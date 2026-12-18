@@ -27,13 +27,7 @@ let
     agents = {
       # Planning has few steps. Hydrogen is fast when it answers but timed out in 2 of 5 bench runs;
       # if plan stalls, switch it to gemini-3.6-flash (29 s per call, reliable) in the UI.
-      plan = {
-        model = "litellm/gemini-4-hydrogen";
-        # OpenCode V2 defaults shell to `allow` in plan mode; prompt before file writes via shell.
-        permissions = map (resource: { action = "shell"; inherit resource; effect = "ask"; }) [
-          "*>*" "* -i *" "*tee *"
-        ];
-      };
+      plan.model = "litellm/gemini-4-hydrogen";
       # Keep high-frequency file searches on the fastest model even if the default above changes.
       explore.model = "litellm/gemini-3.5-flash-lite";
 
