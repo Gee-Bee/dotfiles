@@ -15,8 +15,8 @@ in
   options.services.battery-charge-thresholds = {
     enable = lib.mkEnableOption "battery charge thresholds";
     battery = lib.mkOption { type = lib.types.str; default = "BAT0"; };
-    start = lib.mkOption { type = lib.types.int; default = 75; };
-    stop = lib.mkOption { type = lib.types.int; default = 80; };
+    start = lib.mkOption { type = lib.types.int; default = 45; };
+    stop = lib.mkOption { type = lib.types.int; default = 50; };
   };
 
   config = lib.mkIf cfg.enable {

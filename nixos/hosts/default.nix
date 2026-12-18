@@ -13,5 +13,13 @@
   config = {
     boot.loader.grub.device = lib.mkDefault "/dev/sda";
     nix.settings.accept-flake-config = true;
+
+    # Kanshi config shared by all hosts: laptop (internal panel) profile.
+    # t530 adds docked (external monitors) in its own default.nix.
+    environment.etc."kanshi/config".text = ''
+      profile laptop {
+        output LVDS-1 enable scale 1.5 position 0,0
+      }
+    '';
   };
 }

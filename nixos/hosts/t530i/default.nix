@@ -11,12 +11,8 @@
 
   services = {
     upgrade-on-shutdown.enable = false;
-    battery-charge-thresholds = { enable = true; start = 45; stop = 50; };
+    battery-charge-thresholds.enable = true;
   };
 
-  environment.etc."kanshi/config".text = ''
-    profile laptop {
-      output LVDS-1 enable scale 1.5 position 0,0
-    }
-  '';
+  # Kanshi laptop profile inherited from hosts/default.nix.
 }

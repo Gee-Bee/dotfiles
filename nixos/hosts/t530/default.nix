@@ -13,19 +13,20 @@
 
   services = {
     upgrade-on-shutdown.enable = true;
-    battery-charge-thresholds = { enable = true; start = 45; stop = 50; };
+    battery-charge-thresholds.enable = true;
   };
 
   # Laptop panel is offset down so its bottom edge lines up with the taller external screens.
+  # Base laptop profile comes from hosts/default.nix; docked profile adds external monitors.
   environment.etc."kanshi/config".text = ''
+    profile laptop {
+      output LVDS-1 enable scale 1.5 position 0,0
+    }
+
     profile docked {
       output LVDS-1 enable scale 1.5 position 0,144
       output DP-2 enable mode 1920x1080@74.973Hz scale 1.25 position 1280,0
       output DP-3 enable mode 1920x1080@74.973Hz scale 1.25 position 2816,0
-    }
-
-    profile undocked {
-      output LVDS-1 enable scale 1.5 position 0,0
     }
   '';
 }

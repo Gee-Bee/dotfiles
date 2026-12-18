@@ -7,7 +7,7 @@
   users.users.${primaryUser} = {
     isNormalUser = true;
     description = lib.toUpper primaryUser;
-    linger = false; # null (the default) leaves an existing loginctl enable-linger in place
+    linger = false; # disable linger; user has no long-running systemd services
     extraGroups = [
       "networkmanager"
       "wheel"
