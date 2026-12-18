@@ -39,6 +39,6 @@ scheduled_day_brightness = 0.80 # override default 1.0 to avoid glare on modern 
 scheduled_night_brightness = 0.3 # override default 0.5 for a dark room
 
 [brightness.monitor.LVDS-1]
-# Older ThinkPanel needs full brightness in daylight; dimmer at night
-scheduled_day_brightness = 1.0
+# Eye comfort: ~190 nits day / ~135 nits night on this 270-nit panel
+scheduled_day_brightness = 0.70
 scheduled_night_brightness = 0.5
