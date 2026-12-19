@@ -16,7 +16,7 @@ in
     ./modules/networking.nix
     ./modules/audio-bluetooth.nix
     ./modules/users.nix
-    ./modules/programs.nix
+    ./modules/programs
     ./modules/ai
     ./modules/iphone.nix
     ./modules/nix-on-droid.nix
