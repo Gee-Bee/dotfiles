@@ -19,6 +19,7 @@ files = [
 autostart = [
   "noctalia",
   "foot --server",
+  "safeeyes",
 ]
 
 [appearance.blur]
