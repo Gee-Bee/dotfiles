@@ -19,17 +19,25 @@
       "net.ipv4.tcp_congestion_control" = "bbr";
     };
     extraModprobeConfig = "options btusb enable_autosuspend=0"; # autosuspend drops Bluetooth audio devices
-    initrd.kernelModules = [ "i915" ];
+    initrd.kernelModules = [ "i915" ]; # native resolution for the initrd LUKS prompt
+    plymouth.enable = true; # graphical fullscreen LUKS prompt
     blacklistedKernelModules = [
       "firewire_ohci"
       "tpm" # deprecated TPM 1.2 — init slows boot
     ];
     tmp.cleanOnBoot = true;
     loader = {
-      timeout = 1;
+      timeout = 0;
       grub = {
         enable = true;
         configurationLimit = 10;
+        # Holding Shift at power-on shows the menu; timeout=0 alone skips the key check.
+        extraConfig = ''
+          insmod keystatus
+          if keystatus --shift; then
+            set timeout=-1
+          fi
+        '';
       };
     };
   };
