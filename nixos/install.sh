@@ -8,13 +8,13 @@ die() { echo "error: $*" >&2; exit 1; }
 host=${1:-}
 nixos_dir=$(cd "$(dirname "$0")" && pwd)
 mapfile -t hosts < <(find "$nixos_dir/hosts" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
-disk=/dev/sda   # must match boot.loader.grub.device
+disk=/dev/sda
 repo=/mnt/home/gb/src/dotfiles
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
 [[ " ${hosts[*]} " == *" $host "* ]] || die "usage: $0 <host>, available: ${hosts[*]}"
 [[ $EUID -eq 0 ]] || die "run as root"
-[[ ! -d /sys/firmware/efi ]] || die "boot the ISO in legacy (BIOS) mode"
+[[ -d /sys/firmware/efi ]] || die "boot the ISO in UEFI mode"
 [[ -b $disk ]] || die "$disk not found"
 [[ $(lsblk -dno TRAN "$disk") != usb ]] || die "$disk is a USB device"
 
@@ -31,23 +31,21 @@ cryptsetup close cryptroot 2>/dev/null || true
 wipefs -a "$disk"
 blkdiscard -f "$disk" || echo "warning: discard failed, old data may remain"
 parted -s -a optimal "$disk" -- mklabel gpt \
-  mkpart bios 1MiB 2MiB set 1 bios_grub on \
-  mkpart boot ext4 2MiB 1GiB \
+  mkpart ESP fat32 1MiB 1GiB set 1 esp on \
   mkpart root 1GiB 100%
-parted -s "$disk" disk_set pmbr_boot on   # some BIOSes refuse to boot GPT without it
 udevadm settle
 
 echo "Set the LUKS passphrase (prefer ASCII):"
-cryptsetup luksFormat -q -y --type luks2 --sector-size 4096 --label cryptroot "${disk}3"
+cryptsetup luksFormat -q -y --type luks2 --sector-size 4096 --label cryptroot "${disk}2"
 echo "Unlock the new volume:"
 # The name "cryptroot" is used by nixos-generate-config and luks.nix
-cryptsetup open "${disk}3" cryptroot
+cryptsetup open "${disk}2" cryptroot
 
-mkfs.ext4 -F -L boot "${disk}2"
+mkfs.fat -F 32 -n BOOT "${disk}1"
 mkfs.ext4 -F -L root /dev/mapper/cryptroot
 mount /dev/mapper/cryptroot /mnt
 mkdir /mnt/boot
-mount "${disk}2" /mnt/boot
+mount "${disk}1" /mnt/boot
 udevadm settle
 nixos-generate-config --root /mnt
 

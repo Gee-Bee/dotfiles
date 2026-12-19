@@ -1,4 +1,4 @@
-{ pkgs, primaryUser, ... }:
+{ lib, pkgs, primaryUser, ... }:
 
 {
   # --- SYSTEM CORE, BOOT & PERFORMANCE TUNING ---
@@ -27,20 +27,16 @@
     ];
     tmp.cleanOnBoot = true;
     loader = {
-      timeout = 0;
-      grub = {
+      timeout = 0; # hold Space at power-on to open the menu
+      efi.canTouchEfiVariables = true;
+      systemd-boot = {
         enable = true;
         configurationLimit = 10;
-        # Holding Shift at power-on shows the menu; timeout=0 alone skips the key check.
-        extraConfig = ''
-          insmod keystatus
-          if keystatus --shift; then
-            set timeout=-1
-          fi
-        '';
       };
     };
   };
+
+  fileSystems."/boot".options = lib.mkForce [ "umask=0077" ]; # bootctl warns if the ESP holding the random seed is world-accessible
 
   # Required for hardware.cpu.intel.updateMicrocode (mkDefault in the hardware config) to take
   # effect — without it Intel microcode (Spectre/Meltdown fixes on Ivy Bridge) never loads.

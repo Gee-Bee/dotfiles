@@ -6,7 +6,7 @@ Declarative workstation configurations (`t530`, `t530i`). Disks are LUKS2-encryp
 
 Before you start: push both repos and back up data. The SSD gets erased. Bitwarden 2FA / email codes must be reachable from another device.
 
-Boot the minimal ISO in legacy (BIOS) mode, then:
+Boot the minimal ISO in UEFI mode, then:
 
 ```bash
 nmtui   # Wi-Fi only
@@ -15,7 +15,7 @@ sudo bash dotfiles/nixos/install.sh t530   # any directory name from nixos/hosts
 reboot
 ```
 
-If the internal disk is not `/dev/sda`, change `disk` in `install.sh` and set `boot.loader.grub.device` for that host.
+If the internal disk is not `/dev/sda`, change `disk` in `install.sh`.
 
 First login as `gb`:
 
