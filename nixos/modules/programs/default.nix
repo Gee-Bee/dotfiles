@@ -13,7 +13,14 @@
 
   # --- BUILT-IN PROGRAMS & SERVICES ---
   programs = {
-    firefox.enable = true;
+    firefox = {
+      enable = true;
+      # Also read by firefox-devedition via /etc/firefox/policies/policies.json
+      policies.Preferences."browser.startup.page" = {
+        Value = 3; # resume previous browser session
+        Status = "default";
+      };
+    };
     gnupg.agent = {
       enable = true;
       pinentryPackage = pkgs.pinentry-qt;
@@ -78,6 +85,9 @@
         core.excludesFile = "/etc/static/git/gitignore-global";
       }
     ];
+  };
+  environment.etc."opt/chrome/policies/managed/restore-session.json".text = builtins.toJSON {
+    RestoreOnStartup = 1; # restore last session
   };
   environment.etc."git/gitignore-global".text = ''
     .freebuff/
