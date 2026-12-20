@@ -8,7 +8,7 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "xhci_pci" "ehci_pci" "ahci" "uas" "sd_mod" "sr_mod" "sdhci_pci" ];
+  boot.initrd.availableKernelModules = [ "xhci_pci" "ehci_pci" "ahci" "usb_storage" "sd_mod" "sr_mod" "sdhci_pci" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
@@ -18,11 +18,12 @@
       fsType = "ext4";
     };
 
-  boot.initrd.luks.devices."cryptroot".device = "/dev/disk/by-uuid/4c047abc-5fa0-4d10-bde4-d78ed940cc0f";
+  boot.initrd.luks.devices."cryptroot".device = "/dev/disk/by-uuid/0a38c9c9-24c3-4738-8121-09640a6f7e8c";
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/d8aa24af-844a-412e-8b5b-5930c716a08c";
-      fsType = "ext4";
+    { device = "/dev/disk/by-uuid/06FB-4EE5";
+      fsType = "vfat";
+      options = [ "fmask=0022" "dmask=0022" ];
     };
 
   swapDevices = [ ];
