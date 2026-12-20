@@ -41,3 +41,7 @@ sudo chown gb ~/luks-header.img   # move it to offline storage, then delete
 nix-up    # sudo nixos-rebuild switch --flake ~/src/dotfiles/nixos
 nix-test  # sudo nixos-rebuild test --flake ~/src/dotfiles/nixos
 ```
+
+## Nixpkgs revisions and caches
+
+`llm-agents`, `luciole`, and `umbriel` keep their own `nixpkgs` inputs because `cache.numtide.com` and `noctalia.cachix.org` are keyed on those revisions. Add a `nixpkgs.follows` on a cached flake only if an empty-store dry-run shows no heavy (Qt, Rust, C++, kernel) builds. After `nix flake update`, re-run `./scripts/closure-report.sh`; duplicated GiB usually means two different `glibc` builds are in the closure.

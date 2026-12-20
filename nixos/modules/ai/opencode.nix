@@ -5,7 +5,7 @@ let
   gw = config.ai.gateway;
 
   # From llm-agents' packages output (not the overlay) so opencode2 hits
-  # cache.numtide.com instead of recompiling against our nixos-26.11 nixpkgs.
+  # cache.numtide.com instead of recompiling against our nixpkgs.
   llmAgentsPackages = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
   opencodeConfig = pkgs.writeText "opencode.json" (builtins.toJSON {

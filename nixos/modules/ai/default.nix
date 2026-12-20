@@ -19,7 +19,7 @@
     pkgs.jq
     # Token saver for agent shell output; the AGENTS.md rules tell agents when to use it.
     # From llm-agents' packages output (not the overlay) so it hits cache.numtide.com
-    # instead of recompiling against our nixos-26.11 nixpkgs.
+    # instead of recompiling against our nixpkgs.
     llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.rtk
   ];
 }

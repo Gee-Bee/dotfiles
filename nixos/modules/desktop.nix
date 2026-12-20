@@ -34,6 +34,7 @@
   # --- DESKTOP SERVICES ---
   security.polkit.enable = true;
   services.upower.enable = true;
+  services.speechd.enable = false; # drop speech-dispatcher and its ~645 MiB mbrola-voices dependency
 
   fonts = {
     # Drop legacy DejaVu, FreeFont, and Unifont defaults (also strips default color emoji)
@@ -71,8 +72,12 @@
     XCURSOR_THEME = "Bibata-Modern-Classic";
   };
 
-  environment.systemPackages = with pkgs; [
-    wl-clipboard
-    bibata-cursors # consistent scaled cursor across Wayland/XWayland
+  environment.systemPackages = [
+    pkgs.wl-clipboard
+    # Keep only the active cursor theme (~27 MiB instead of ~322 MiB for all 12 variants).
+    (pkgs.runCommand "bibata-cursors-classic" { } ''
+      mkdir -p $out/share/icons
+      cp -r ${pkgs.bibata-cursors}/share/icons/${config.environment.sessionVariables.XCURSOR_THEME} $out/share/icons/
+    '')
   ];
 }

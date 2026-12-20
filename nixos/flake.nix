@@ -14,11 +14,12 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Provides opencode; packages expose a single hard-coded version per
     # commit, bumped by `nix flake lock --update-input llm-agents`.
-    # nixpkgs.follows is omitted on purpose: without it llm-agents builds against
-    # its own nixpkgs-unstable and its packages download from cache.numtide.com.
+    # Do not add nixpkgs.follows: cache.numtide.com is keyed on its own nixpkgs revision.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Native Wayland file manager by the Noctalia team (tracks cachix branch for prebuilt binaries).
+    # Do not add nixpkgs.follows: noctalia.cachix.org is keyed on its own nixpkgs revision.
     luciole.url = "github:noctalia-dev/luciole/cachix";
+    # Do not add nixpkgs.follows: noctalia.cachix.org is keyed on its own nixpkgs revision.
     umbriel.url = "github:noctalia-dev/umbriel";
     disko = {
       url = "github:nix-community/disko";

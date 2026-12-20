@@ -1,29 +1,18 @@
-{ config, lib, pkgs, freebuff-cli-src, freebuff-desktop-src, ... }:
+{ config, lib, pkgs, llm-agents, freebuff-cli-src, freebuff-desktop-src, ... }:
 
 let
   # Labels only; actual versions are pinned via the src URLs in flake.nix.
   version = "unstable";
 
-  # "-baseline" build: T530 (Ivy Bridge) has no AVX2 — the default binary dies with SIGILL
-  # (CodebuffAI/freebuff #497, #654, #765, #1288).
-  freebuff-cli = pkgs.stdenv.mkDerivation {
-    pname = "freebuff-cli";
-    inherit version;
+  # Override src with the "-baseline" tarball (T530/Ivy Bridge lacks AVX2, so the
+  # default binary dies with SIGILL; CodebuffAI/freebuff #497, #654, #765, #1288).
+  # The version in the flake input URL is still bumped by hand.
+  # sourceRoot is reset because flake=false unpacks the tarball into ./source.
+  freebuff-cli = llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.freebuff.overrideAttrs (_: {
     src = freebuff-cli-src;
-
-    nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-    buildInputs = [ pkgs.stdenv.cc.cc.lib ];
-    dontConfigure = true;
-    dontBuild = true;
-
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 freebuff $out/bin/freebuff
-      runHook postInstall
-    '';
-
-    meta.mainProgram = "freebuff";
-  };
+    sourceRoot = "source";
+    doInstallCheck = false;
+  });
 
   # No AVX2-baseline build of the desktop app exists for Linux upstream
   # (only Windows has one — CodebuffAI/freebuff #949, #983).
