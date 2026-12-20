@@ -1,6 +1,11 @@
-{ config, lib, primaryUser, ... }:
+{ config, lib, primaryUser, disko, ... }:
 
 {
+  imports = [
+    disko.nixosModules.disko
+    ./disko.nix
+  ];
+
   options.repos = {
     dotfiles = {
       dir = lib.mkOption { type = lib.types.str; default = "/home/${primaryUser}/src/dotfiles"; };

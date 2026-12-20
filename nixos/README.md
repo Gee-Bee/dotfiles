@@ -15,7 +15,10 @@ sudo bash dotfiles/nixos/install.sh t530   # any directory name from nixos/hosts
 reboot
 ```
 
-If the internal disk is not `/dev/sda`, change `disk` in `install.sh`.
+`install.sh` partitions and formats the disk declaratively via disko (`hosts/disko.nix`). There are no UUIDs in the repo, so a reinstall leaves `git status` clean and nothing needs committing unless `git status` shows changes under `nixos/hosts`.
+
+- Attach disks of other hosts, or an old disk of the same host, only after boot (duplicate partition labels).
+- A disk that is not `/dev/sda` needs an override of `disko.devices.disk.main.device` in that host's `default.nix`.
 
 First login as `gb`:
 
@@ -25,12 +28,11 @@ bootstrap
 
 `bootstrap` configures Bitwarden EU, prompts for credentials, writes `~/.ssh/id_ed25519{,.pub}` from the `id_ed25519` vault item, switches the `dotfiles` `origin` remote to SSH (cloning `dotfiles` only if the directory does not exist yet), clones the private secrets repo (URL read from the item's notes), and runs `make links` in it.
 
-Back up the LUKS header and commit the host files:
+Back up the LUKS header:
 
 ```bash
 sudo cryptsetup luksHeaderBackup /dev/disk/by-label/cryptroot --header-backup-file ~/luks-header.img
 sudo chown gb ~/luks-header.img   # move it to offline storage, then delete
-cd ~/src/dotfiles && git add nixos/hosts && git commit -m "Reinstall with LUKS" && git push
 ```
 
 ## Rebuilding

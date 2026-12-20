@@ -1,4 +1,4 @@
-{ lib, pkgs, primaryUser, ... }:
+{ pkgs, primaryUser, ... }:
 
 {
   # --- SYSTEM CORE, BOOT & PERFORMANCE TUNING ---
@@ -35,8 +35,6 @@
       };
     };
   };
-
-  fileSystems."/boot".options = lib.mkForce [ "umask=0077" ]; # bootctl warns if the ESP holding the random seed is world-accessible
 
   # Required for hardware.cpu.intel.updateMicrocode (mkDefault in the hardware config) to take
   # effect — without it Intel microcode (Spectre/Meltdown fixes on Ivy Bridge) never loads.

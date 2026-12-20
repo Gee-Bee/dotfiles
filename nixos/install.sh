@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fresh install from the minimal NixOS ISO. Erases /dev/sda.
+# Fresh install from the minimal NixOS ISO. Erases the host's configured disk.
 # Usage: sudo bash dotfiles/nixos/install.sh <host>
 set -euo pipefail
 
@@ -8,11 +8,11 @@ die() { echo "error: $*" >&2; exit 1; }
 host=${1:-}
 nixos_dir=$(cd "$(dirname "$0")" && pwd)
 mapfile -t hosts < <(find "$nixos_dir/hosts" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
-disk=/dev/sda
 repo=/mnt/home/gb/src/dotfiles
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
 [[ " ${hosts[*]} " == *" $host "* ]] || die "usage: $0 <host>, available: ${hosts[*]}"
+disk=$(nix eval --raw "path:$nixos_dir#nixosConfigurations.$host.config.disko.devices.disk.main.device") || die "cannot evaluate disk for $host"
 [[ $EUID -eq 0 ]] || die "run as root"
 [[ -d /sys/firmware/efi ]] || die "boot the ISO in UEFI mode"
 [[ -b $disk ]] || die "$disk not found"
@@ -28,31 +28,14 @@ loadkeys pl || true   # the passphrase is typed on this layout
 umount -R /mnt 2>/dev/null || true
 cryptsetup close cryptroot 2>/dev/null || true
 
-wipefs -a "$disk"
 blkdiscard -f "$disk" || echo "warning: discard failed, old data may remain"
-parted -s -a optimal "$disk" -- mklabel gpt \
-  mkpart ESP fat32 1MiB 1GiB set 1 esp on \
-  mkpart root 1GiB 100%
-udevadm settle
-
-echo "Set the LUKS passphrase (prefer ASCII):"
-cryptsetup luksFormat -q -y --type luks2 --sector-size 4096 --label cryptroot "${disk}2"
-echo "Unlock the new volume:"
-# The name "cryptroot" is used by nixos-generate-config and luks.nix
-cryptsetup open "${disk}2" cryptroot
-
-mkfs.fat -F 32 -n BOOT "${disk}1"
-mkfs.ext4 -F -L root /dev/mapper/cryptroot
-mount /dev/mapper/cryptroot /mnt
-mkdir /mnt/boot
-mount "${disk}1" /mnt/boot
-udevadm settle
-nixos-generate-config --root /mnt
+nix run github:nix-community/disko/latest -- --mode destroy,format,mount --yes-wipe-all-disks --flake "path:$nixos_dir#$host"
 
 mkdir -p "$repo"
 cp -a "$nixos_dir/../." "$repo"
-cp /mnt/etc/nixos/hardware-configuration.nix "$repo/nixos/hosts/$host/"
-echo '{ boot.initrd.luks.devices.cryptroot.allowDiscards = true; }' > "$repo/nixos/hosts/$host/luks.nix"
+# The committed hardware-configuration.nix is the source of truth.
+hw="$repo/nixos/hosts/$host/hardware-configuration.nix"
+[[ -e $hw ]] || nixos-generate-config --no-filesystems --show-hardware-config > "$hw"
 nixos-install --no-root-passwd --option accept-flake-config true --flake "path:$repo/nixos#$host"
 
 # Carry the live ISO's Wi-Fi profiles over, so first login is already online

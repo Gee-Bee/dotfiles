@@ -20,6 +20,10 @@
     # Native Wayland file manager by the Noctalia team (tracks cachix branch for prebuilt binaries).
     luciole.url = "github:noctalia-dev/luciole/cachix";
     umbriel.url = "github:noctalia-dev/umbriel";
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Freebuff CLI and Desktop are separate, independently-versioned release trains (no flake).
     # Bump: edit the version in the URL, then `nix flake lock --update-input <name>`.
     # check versions with: `git ls-remote --tags https://github.com | grep freebuff | awk '{print $2}' | sort -V`
