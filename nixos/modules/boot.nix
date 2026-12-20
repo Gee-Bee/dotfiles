@@ -19,7 +19,11 @@
       "net.ipv4.tcp_congestion_control" = "bbr";
     };
     extraModprobeConfig = "options btusb enable_autosuspend=0"; # autosuspend drops Bluetooth audio devices
-    initrd.kernelModules = [ "i915" ]; # native resolution for the initrd LUKS prompt
+    initrd.kernelModules = [
+      "i915" # native resolution for the initrd LUKS prompt
+      "nls_cp437" # vfat codepage for /boot: loaded before the stage-2 mount
+      "nls_iso8859-1" # vfat iocharset for /boot: loaded before the stage-2 mount
+    ];
     plymouth.enable = true; # graphical fullscreen LUKS prompt
     blacklistedKernelModules = [
       "firewire_ohci"
@@ -63,11 +67,8 @@
     };
   };
 
-  # Shorter unit start/stop timeouts than the 90s default.
-  systemd.settings.Manager = {
-    DefaultTimeoutStartSec = "10s";
-    DefaultTimeoutStopSec = "10s";
-  };
+  # Keep default 90s systemd timeouts: lowering DefaultTimeoutStartSec breaks heavy-I/O boot and emergency.service;
+  # lowering DefaultTimeoutStopSec risks SIGKILLing slow-saving apps (use Ctrl+Alt+Del 7x in 2s when stuck).
 
   # --- MEMORY (SWAP ON SSD) & HARDWARE ---
   swapDevices = [ {
