@@ -31,10 +31,16 @@
     earlySetup = true;
   };
 
+  # Touchpad unused. TrackPoint (ID_INPUT_POINTINGSTICK) is untouched.
+  services.udev.extraRules = ''
+    ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event[0-9]*", ENV{ID_INPUT_TOUCHPAD}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+  '';
+
   # --- DESKTOP SERVICES ---
   security.polkit.enable = true;
   services.upower.enable = true;
   services.speechd.enable = false; # drop speech-dispatcher and its ~645 MiB mbrola-voices dependency
+
 
   fonts = {
     # Drop legacy DejaVu, FreeFont, and Unifont defaults (also strips default color emoji)
