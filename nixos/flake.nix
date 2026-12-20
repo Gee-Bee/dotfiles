@@ -11,7 +11,7 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Provides opencode; packages expose a single hard-coded version per
     # commit, bumped by `nix flake lock --update-input llm-agents`.
     # nixpkgs.follows is omitted on purpose: without it llm-agents builds against
@@ -24,15 +24,16 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Freebuff CLI and Desktop are separate, independently-versioned release trains (no flake).
-    # Bump: edit the version in the URL, then `nix flake lock --update-input <name>`.
-    # check versions with: `git ls-remote --tags https://github.com | grep freebuff | awk '{print $2}' | sort -V`
+    /* Freebuff CLI and Desktop are separate, independently-versioned release trains (no flake).
+       Bump: edit the version in the URL, then `nix flake update <name>`. Check versions with: 
+       git ls-remote --tags https://github.com/CodebuffAI/codebuff-community | grep freebuff | awk '{print $2}' | sort -V
+    */
     freebuff-cli-src = {
-      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.38/freebuff-linux-x64-baseline.tar.gz";
+      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.39/freebuff-linux-x64-baseline.tar.gz";
       flake = false;
     };
     freebuff-desktop-src = {
-      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.206/Freebuff-0.0.206-linux-x86_64.AppImage";
+      url = "https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-desktop-v0.0.212/Freebuff-0.0.212-linux-x86_64.AppImage";
       flake = false;
     };
   };
