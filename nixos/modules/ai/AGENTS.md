@@ -2,5 +2,3 @@
 - Separate verified changes from proposed steps explicitly.
 - Confirm option names, CLI flags, and API signatures in source code or documentation before using them.
 - Keep edits minimal and strictly necessary; do not override defaults or add extra options without a verified need, and briefly justify every non-default setting in code comments.
-- Check zat <file> for symbol signatures with line numbers before reading a file in full; it exits 1 on unsupported file types, then fall back to cat/Read.
-- Prefer rtk <cmd> (e.g. rtk git diff, rtk grep) when terminal output may be long; rtk compresses it before you read it.
