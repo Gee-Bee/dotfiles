@@ -6,7 +6,7 @@
     ./opencode.nix
     ./freebuff.nix
     ./repomix.nix
-    ./agents.nix
+    ./agent-instructions.nix
     ./ai-antigravity.nix
   ];
 

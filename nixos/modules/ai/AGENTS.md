@@ -1,4 +1,0 @@
-- After context compaction, treat summary claims about unverified edits as unconfirmed; read only the target file and check `git status --short` before modifying it.
-- Separate verified changes from proposed steps explicitly.
-- Confirm option names, CLI flags, and API signatures in source code or documentation before using them.
-- Keep edits minimal and strictly necessary; do not override defaults or add extra options without a verified need, and briefly justify every non-default setting in code comments.

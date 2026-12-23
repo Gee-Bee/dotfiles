@@ -63,12 +63,6 @@ let
   ];
 in
 {
-  # Freebuff reads one user-level instructions file from home: ~/.AGENTS.md wins over
-  # ~/.CLAUDE.md (official docs: "Home Directory Instructions").
-  systemd.user.tmpfiles.rules = [
-    "L+ %h/.AGENTS.md - - - - ${config.repos.dotfiles.flakeDir}/modules/ai/AGENTS.md"
-  ];
-
   environment.systemPackages =
     [
       freebuff-cli
