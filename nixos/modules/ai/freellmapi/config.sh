@@ -59,24 +59,31 @@ yq -o=json '(.cloudflare_accounts[]?.account_id) tag = "!!str"' "$keys_yaml" \
             | select(length > 0) ]
         end;
 
-      {
+      [
+        to_entries[]
+        | .key as $name
+        | (platform_of($name)) as $platform
+        | select($platform != null)
+        | values_of($name; .value) as $values
+        | ($values | to_entries[]
+            | {
+                platform: $platform,
+                key: .value,
+                label: "sync:\($platform)-\(.key + 1)",
+                enabled: true
+              })
+      ] as $user_keys
+      | ["aihorde", "aisense", "classifierdev", "halx", "hfspaces", "keenable", "kilo", "ovh", "parallel", "tanod"] as $keyless
+      | {
         admin: {
           email: "admin@example.com",
           password: ($admin_pw | rtrimstr("\n"))
         },
-        keys: [
-          to_entries[]
-          | .key as $name
-          | (platform_of($name)) as $platform
-          | select($platform != null)
-          | values_of($name; .value) as $values
-          | ($values | to_entries[]
-              | {
-                  platform: $platform,
-                  key: .value,
-                  label: "sync:\($platform)-\(.key + 1)",
-                  enabled: true
-                })
+        keys: $user_keys + [
+          # Seed enabled:false so applyKeylessDefaults does not enable keyless providers before first catalog sync (existing DB rows with label='' need a volume reset once).
+          $keyless[] as $p
+          | select(($user_keys | any(.platform == $p)) | not)
+          | { platform: $p, label: "disabled", enabled: false }
         ]
       }
     ' > "$tmp_json"
