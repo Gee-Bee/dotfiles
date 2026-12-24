@@ -19,7 +19,7 @@ let
       freellmapi:
         image: ghcr.io/tashfeenahmed/freellmapi:latest
         container_name: freellmapi
-        # In rootless Docker, container UID 0 maps to the host user; config.json is 0644 so the dropped node user can read it (state dir is 0700).
+        # In rootless Docker, container UID 0 maps to the host user for directory traversal; the entrypoint drops to UID 1000, so config.json is 0644 inside the 0700 stateDir.
         user: "0:0"
         # Backend port is different from the socket-activated proxy port so ExecStartPost can poll it.
         ports:
@@ -38,16 +38,16 @@ let
         name: freellmapi-data
   '';
 
-  genConfig = pkgs.writeShellApplication {
-    name = "freellmapi-config";
+  prepareScript = pkgs.writeShellApplication {
+    name = "freellmapi-prepare";
     runtimeInputs = [ pkgs.coreutils pkgs.jq pkgs.yq-go ];
-    text = builtins.readFile ./config.sh;
+    text = builtins.readFile ./prepare.sh;
   };
 
-  fetchApiKey = pkgs.writeShellApplication {
-    name = "freellmapi-fetch-key";
+  syncScript = pkgs.writeShellApplication {
+    name = "freellmapi-sync";
     runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.jq ];
-    text = builtins.readFile ./fetch-key.sh;
+    text = builtins.readFile ./sync.sh;
   };
 in
 {
@@ -62,7 +62,7 @@ in
        docker pull ghcr.io/tashfeenahmed/freellmapi:latest
        systemctl --user restart freellmapi
     */
-    # FREEAPI_CONFIG_PATH only inserts or updates keys by (platform, label); removed YAML keys must be deleted in the UI.
+    # sync.sh reconciles keys after start and deletes stale sync:* rows removed from ai-keys.yaml; manual and "disabled" rows stay untouched.
     systemd.user.services.freellmapi = {
       after = [ "docker.service" ];
       wants = [ "docker.service" ];
@@ -70,9 +70,9 @@ in
       environment.DOCKER_HOST = "unix://%t/docker.sock";
       path = [ pkgs.docker pkgs.docker-compose ];
       serviceConfig = {
-        ExecStartPre = "${lib.getExe genConfig} ${providerKeysFile} ${configJson} ${envFile} ${adminPasswordFile}";
+        ExecStartPre = "${lib.getExe prepareScript} ${providerKeysFile} ${configJson} ${envFile} ${adminPasswordFile}";
         ExecStart = "${pkgs.docker-compose}/bin/docker-compose -p freellmapi -f ${composeFile} up --remove-orphans";
-        ExecStartPost = "${lib.getExe fetchApiKey} http://${backendAddr} ${adminPasswordFile} ${masterKeyFile}";
+        ExecStartPost = "${lib.getExe syncScript} http://${backendAddr} ${adminPasswordFile} ${masterKeyFile} ${configJson}";
         ExecStop = "${pkgs.docker-compose}/bin/docker-compose -p freellmapi -f ${composeFile} down";
         TimeoutStartSec = "3min";
         Restart = "on-failure";
