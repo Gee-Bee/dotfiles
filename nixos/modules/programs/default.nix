@@ -117,6 +117,7 @@
     android-tools
     scrcpy
     pass qtpass
+    jq yq-go
     docker-buildx
     showmethekey
     ffmpeg
