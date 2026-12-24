@@ -2,7 +2,7 @@
 
 {
   imports = [
-    ./litellm.nix
+    ./freellmapi
     ./opencode.nix
     ./freebuff.nix
     ./repomix.nix
