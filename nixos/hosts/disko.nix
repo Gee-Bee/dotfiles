@@ -22,6 +22,7 @@
           content = {
             type = "luks";
             name = "cryptroot";
+            passwordFile = "/tmp/luks-password"; # written by scripts/install.sh
             extraFormatArgs = [ "--type" "luks2" "--sector-size" "4096" "--label" "cryptroot" ];
             settings.allowDiscards = true;
             content = {

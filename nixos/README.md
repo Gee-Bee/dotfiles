@@ -11,11 +11,11 @@ Boot the minimal ISO in UEFI mode, then:
 ```bash
 nmtui   # Wi-Fi only
 nix-shell -p git --run 'git clone https://github.com/Gee-Bee/dotfiles'
-sudo bash dotfiles/nixos/install.sh t530   # any directory name from nixos/hosts
+sudo bash dotfiles/nixos/scripts/install.sh t530   # any directory name from nixos/hosts
 reboot
 ```
 
-`install.sh` partitions and formats the disk declaratively via disko (`hosts/disko.nix`). There are no UUIDs in the repo, so a reinstall leaves `git status` clean and nothing needs committing unless `git status` shows changes under `nixos/hosts`.
+`install.sh` partitions and formats the disk declaratively via disko (`hosts/disko.nix`). The passphrase you type is used for both LUKS and the `gb` account. There are no UUIDs in the repo, so a reinstall leaves `git status` clean and nothing needs committing unless `git status` shows changes under `nixos/hosts`.
 
 - Attach disks of other hosts, or an old disk of the same host, only after boot (duplicate partition labels).
 - A disk that is not `/dev/sda` needs an override of `disko.devices.disk.main.device` in that host's `default.nix`.
@@ -34,6 +34,14 @@ Back up the LUKS header:
 sudo cryptsetup luksHeaderBackup /dev/disk/by-label/cryptroot --header-backup-file ~/luks-header.img
 sudo chown gb ~/luks-header.img   # move it to offline storage, then delete
 ```
+
+## VM test
+
+`scripts/install-test.sh` rehearses the installer in a disposable qcow2 VM (`/tmp/test-install`, wiped by reboot), with a temporary harmonia cache on the host serving closures to the guest:
+
+1. `bash nixos/scripts/install-test.sh iso t530` — in the VM window, run `passwd` (without `sudo`) to set a temporary password for `nixos`.
+2. `bash nixos/scripts/install-test.sh ssh-install t530` — run in another host terminal; enter that temporary `nixos` password when `ssh` prompts, then follow `install.sh` (`ERASE` and the real passphrase). Log is saved to `/tmp/test-install/install.log`.
+3. `bash nixos/scripts/install-test.sh disk` — after the VM powers off, boot the installed disk.
 
 ## Rebuilding
 
