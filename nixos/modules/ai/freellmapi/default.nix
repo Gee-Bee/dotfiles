@@ -1,4 +1,35 @@
-# nixos/modules/ai/freellmapi/default.nix
+/* Reload after editing ~/src/.dotfiles/ai-keys.yaml:
+  systemctl --user stop freellmapi
+  curl -fsS http://127.0.0.1:4000/api/ping
+*/
+
+/* Update image:
+  docker pull ghcr.io/tashfeenahmed/freellmapi:latest
+  systemctl --user restart freellmapi
+*/
+
+/* Simple backup (no sudo needed in rootless Docker):
+  mkdir -p ~/backups/freellmapi
+  docker cp freellmapi:/app/server/data/freeapi.db ~/backups/freellmapi/freeapi.db
+  cp ~/.local/state/freellmapi/.env ~/backups/freellmapi/.env
+
+  Restore:
+  cp ~/backups/freellmapi/.env ~/.local/state/freellmapi/.env
+  docker cp ~/backups/freellmapi/freeapi.db freellmapi:/app/server/data/freeapi.db
+  systemctl --user restart freellmapi
+*/
+
+/* Non-declarative UI settings in http://freellmapi.localhost:4000:
+  - Global Routing strategy: "Manual" (required for drag handles to appear).
+  - Compression: "lossless" (never "standard"/"aggressive" — toolfilter cuts diffs and file reads).
+  - 5 chains (all Start empty / Curated, NO keyword rules — rules match model_id only, not platform):
+    Use the top-table "On" switch (per-chain), NOT "In chain" (global Default) or "Don't merge this copy".
+    1. private-heavy (plan, Manual): Google 4-hydrogen (Tools ON, Context 1048576, 5/20/250k) -> 3.8-flash -> 3.6-flash.
+    2. private (Active/default, Manual): Google 3-flash-preview -> 3.6 -> 3.7 -> 3.5 -> Cloudflare (GPT Oss 120B [CF row only], Llama 4 Scout, Mistral Small 3.1 24B, Qwen 3.8 27B last due to high Neuron cost) -> Google 3.8 -> 4-hydrogen. No Flash-Lite.
+    3. private-fast (explore, Manual): Google 3.1-flash-lite -> 3.5-flash-lite (no Cloudflare).
+    4. nonprivate (new session for research/OSS, Balanced): Tools + 128K+ -> Enable all, then disable google/cloudflare/silvr. Re-enable non-private rows on merged models if desired.
+    5. testing (Manual): empty slot for ad-hoc single-model tests.
+*/
 { config, lib, pkgs, primaryUser, ... }:
 
 let

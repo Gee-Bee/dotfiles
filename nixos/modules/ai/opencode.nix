@@ -16,10 +16,20 @@ let
         # Load master key directly from disk so no secret is exposed in process environment variables.
         apiKey = "{file:${gw.masterKeyFile}}";
       };
-      # freellmapi exposes all usable models from one place; "auto" lets the gateway pick.
-      models.auto = { };
+      # Named routing profiles managed in the freellmapi UI; OpenCode keeps its default context limits.
+      models = {
+        "auto:private" = { };
+        "auto:private-heavy" = { };
+        "auto:private-fast" = { };
+        "auto:nonprivate" = { };
+        "auto:testing" = { };
+      };
     };
-    model = "freellmapi/auto";
+    model = "freellmapi/auto:private";
+    agents = {
+      plan.model = "freellmapi/auto:private-heavy";
+      explore.model = "freellmapi/auto:private-fast";
+    };
     permissions = [
       # Require explicit confirmation before accessing paths outside the active workspace.
       { action = "external_directory"; resource = "*"; effect = "ask"; }
