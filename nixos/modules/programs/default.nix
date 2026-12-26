@@ -50,13 +50,16 @@
         # System bar owns clock/date, so the tmux bar keeps only state badges
         set -g status-left ""
         set -g status-right "#{?client_prefix, PREFIX ,}#{?window_zoomed_flag, ZOOM ,}#{?pane_in_mode, COPY ,}"
-        set -g window-status-format " #I:#W " # inactive tab: number and name
-        set -g window-status-current-format " #I:#W " # active tab, highlighted via theme colors
+        # Show directory (~ for /home/<user>) plus command only when not in the default shell
+        set -g window-status-format " #I:#{?#{==:#{d:pane_current_path},/home},~,#{b:pane_current_path}}#{?#{!=:#{pane_current_command},#{b:default-shell}},·#{pane_current_command},} "
+        set -g window-status-current-format " #I:#{?#{==:#{d:pane_current_path},/home},~,#{b:pane_current_path}}#{?#{!=:#{pane_current_command},#{b:default-shell}},·#{pane_current_command},} "
 
         # Blank spacer row above the status bar
         set -g status 2
         set -gu status-format # restore defaults, so that reloading stays idempotent
-        set -gF status-format[1] "#{status-format[0]}" # -F copies the default bar by value
+        # Workaround: Noctalia's tmux theme styles `last` bold/bright like `current` and loads after /etc/tmux.conf
+        # (no after-source-file hook), so rewrite status-format[1] to read window-status-style instead.
+        set -gF status-format[1] "#{s|window-status-last-style|window-status-style|:status-format[0]}" # -F copies & rewrites once
         set -g status-format[0] "#[fill=terminal]" # terminal background, not status-style
         set -g message-line 1 # keep prompts and messages on the bar row
         set -g renumber-windows on # no gaps after closing a window (base-index is 1)
