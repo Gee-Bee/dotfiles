@@ -1,8 +1,7 @@
 { config, lib, pkgs, primaryUser, ... }:
 
 # Ly autologin: one LUKS passphrase unlocks the disk, the session and the oo7 keyring.
-# Needs a LUKS root (passphrase cached by systemd-cryptsetup). Host-local for now;
-# when a second host needs it, move it to a shared opt-in location.
+# Needs a LUKS root (passphrase cached by systemd-cryptsetup).
 #
 # Why not greetd + noctalia-greeter (checked on greetd 0.10.3, noctalia-greeter 1.7.1):
 #  - greetd initial_session skips pam_authenticate, so pam_oo7 never captures the password;

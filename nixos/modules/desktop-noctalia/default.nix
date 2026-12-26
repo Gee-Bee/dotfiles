@@ -1,7 +1,10 @@
 { config, pkgs, primaryUser, luciole, umbriel, ... }:
 
 {
-  imports = [ umbriel.nixosModules.default ];
+  imports = [
+    umbriel.nixosModules.default
+    ./ly-autologin.nix
+  ];
 
   programs.umbriel.enable = true;
   programs.labwc.enable = true; # fallback Wayland session selectable in greeter

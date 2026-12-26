@@ -2,7 +2,6 @@
   imports = [
     ../default.nix
     ./hardware-configuration.nix
-    ./ly-autologin.nix
   ];
 
   # Stateful-data defaults from the initial install release; bump only after reading the release notes.
