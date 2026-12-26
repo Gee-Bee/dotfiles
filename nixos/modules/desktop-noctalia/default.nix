@@ -125,6 +125,8 @@
       "R! %h/.local/state/noctalia/plugins"
       "L+ %h/.config/labwc/rc.xml - - - - ${dir}/labwc.xml" # reload with: labwc --reconfigure
       "r %h/.config/qt6ct/qt6ct.conf"
-      "f %h/.config/tmux/tmux.conf 0644 - - - -" # create once if missing so Noctalia's tmux post_hook can append source-file without rebuilds overwriting it
+      # Pre-seed the source line so Noctalia's apply.sh sees the include it expects;
+      # cmp -s then treats the file as unchanged, so rebuilds never wipe appends to it
+      "f %h/.config/tmux/tmux.conf 0644 - - - source-file -q \"~/.config/tmux/themes/noctalia.conf\"\n"
     ];
 }
