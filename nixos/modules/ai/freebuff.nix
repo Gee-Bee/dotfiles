@@ -44,4 +44,8 @@ in
       startupWMClass = "Freebuff";
     })
   ];
+
+  environment.etc."git/gitignore-global".text = ''
+    .freebuff/
+  '';
 }
