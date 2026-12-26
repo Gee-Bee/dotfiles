@@ -14,6 +14,9 @@ files = [
 ]
 
 [general]
+# https://docs.noctalia.dev/umbriel/configuration/
+# Keep startup clean; open manually with Mod+Slash when needed
+show_cheatsheet = false
 # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel/#autostart-noctalia
 # Runs once on session start; lxqt-policykit-agent handles GUI sudo prompts (Windows UAC / KDE Polkit).
 autostart = [
